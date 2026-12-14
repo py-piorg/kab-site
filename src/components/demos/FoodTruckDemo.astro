@@ -1,0 +1,341 @@
+---
+/**
+ * Interactive concept for a fictional Connecticut food truck.
+ * Stops switch with radio buttons (works without JavaScript).
+ * The pickup summary and copy button are enhancements. Nothing is sent anywhere.
+ */
+const stops = [
+  { id: 'tue', day: 'Tuesday', town: 'Hartford', place: 'Riverside lot, by the boat launch', open: '11:00', close: '14:00' },
+  { id: 'thu', day: 'Thursday', town: 'Glastonbury', place: 'Library parking lot', open: '16:30', close: '19:30' },
+  { id: 'fri', day: 'Friday', town: 'Manchester', place: 'Main Street, near the town green', open: '11:30', close: '14:30' },
+  { id: 'sat', day: 'Saturday', town: 'East Hartford', place: 'Farmers market, west entrance', open: '09:00', close: '13:00' },
+];
+const menu = [
+  { id: 'chicken', name: 'Chicken arepa', price: 9 },
+  { id: 'bean', name: 'Black bean arepa', price: 8 },
+  { id: 'plantain', name: 'Sweet plantain chips', price: 4 },
+];
+const to12 = (t: string) => {
+  const [h, m] = t.split(':').map(Number) as [number, number];
+  const ap = h >= 12 ? 'pm' : 'am';
+  const hh = h % 12 || 12;
+  return m ? `${hh}:${String(m).padStart(2, '0')} ${ap}` : `${hh} ${ap}`;
+};
+---
+<div class="demo truck" data-truck data-stops={JSON.stringify(stops)} data-menu={JSON.stringify(menu)}>
+  <div class="demo-head">
+    <p class="demo-tag">Interactive concept · fictional business</p>
+    <h3 class="h4">Sundial Arepa Co. — where’s the truck this week?</h3>
+  </div>
+
+  <fieldset class="stops">
+    <legend class="visually-hidden">Choose a stop</legend>
+    {
+      stops.map((s, i) => (
+        <label class="stop">
+          <input type="radio" name="truck-stop" value={s.id} checked={i === 1} />
+          <span class="stop-day">{s.day}</span>
+          <span class="stop-town">{s.town}</span>
+        </label>
+      ))
+    }
+  </fieldset>
+
+  <div class="panels">
+    {
+      stops.map((s) => (
+        <div class="panel" data-panel={s.id}>
+          <p class="where">{s.place}, {s.town}</p>
+          <p class="hours">
+            Serving <strong>{to12(s.open)}–{to12(s.close)}</strong> every {s.day}
+          </p>
+        </div>
+      ))
+    }
+  </div>
+
+  <div class="order js-only">
+    <p class="order-title">Plan a pickup</p>
+    <ul class="items">
+      {
+        menu.map((m) => (
+          <li class="item">
+            <span class="item-name">{m.name} <span class="muted">${m.price}</span></span>
+            <span class="stepper">
+              <button type="button" class="step" data-dec={m.id} aria-label={`One fewer ${m.name}`}>−</button>
+              <output class="qty" data-qty={m.id} aria-live="polite" aria-label={`${m.name} quantity`}>0</output>
+              <button type="button" class="step" data-inc={m.id} aria-label={`One more ${m.name}`}>+</button>
+            </span>
+          </li>
+        ))
+      }
+    </ul>
+    <label class="time-row">
+      <span>Pickup time</span>
+      <select data-time></select>
+    </label>
+    <div class="summary" aria-live="polite">
+      <p class="summary-label fig-label">Pickup summary</p>
+      <p class="summary-text" data-summary>Add something to see a summary.</p>
+    </div>
+    <div class="demo-actions">
+      <button type="button" class="btn btn--small" data-copy disabled>Copy summary</button>
+      <button type="button" class="reset" data-reset>Reset</button>
+      <span class="copy-status muted" data-copy-status role="status"></span>
+    </div>
+  </div>
+  <p class="demo-foot muted">A concept to show the idea. No orders are placed and nothing you choose leaves this page.</p>
+</div>
+
+<style>
+  .demo {
+    background: var(--paper);
+    border: 1px solid var(--rule-strong);
+    border-radius: 8px;
+    padding: clamp(18px, 3vw, 28px);
+    display: grid;
+    gap: 18px;
+  }
+  .demo-tag {
+    font-family: var(--mono);
+    font-size: var(--step-fig);
+    color: var(--clay-deep);
+    margin-bottom: 6px;
+  }
+  .stops {
+    border: 0;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .stop {
+    position: relative;
+    display: grid;
+    gap: 2px;
+    min-height: 60px;
+    padding: 10px 12px;
+    border: 1px solid var(--hairline);
+    border-radius: 6px;
+    cursor: pointer;
+    transition: border-color var(--t-fast) var(--ease), background-color var(--t-fast) var(--ease);
+  }
+  .stop input {
+    position: absolute;
+    opacity: 0;
+    inset: 0;
+    margin: 0;
+    cursor: pointer;
+  }
+  .stop:hover {
+    border-color: var(--rule-strong);
+  }
+  .stop:has(input:checked) {
+    border-color: var(--ink);
+    background: var(--parchment);
+    box-shadow: inset 0 -3px 0 var(--clay);
+  }
+  .stop:has(input:focus-visible) {
+    outline: 2px solid var(--clay-deep);
+    outline-offset: 2px;
+  }
+  .stop-day {
+    font-weight: 600;
+    font-size: var(--step-small);
+  }
+  .stop-town {
+    font-size: 0.875rem;
+    color: var(--ink-muted);
+  }
+  .panel {
+    display: none;
+  }
+  .truck:has(input[value='tue']:checked) [data-panel='tue'],
+  .truck:has(input[value='thu']:checked) [data-panel='thu'],
+  .truck:has(input[value='fri']:checked) [data-panel='fri'],
+  .truck:has(input[value='sat']:checked) [data-panel='sat'] {
+    display: block;
+  }
+  .where {
+    font-family: var(--serif);
+    font-size: 1.375rem;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+  }
+  .hours {
+    color: var(--ink-muted);
+    margin-top: 4px;
+  }
+  .order {
+    border-top: 1px solid var(--hairline);
+    padding-top: 16px;
+    display: grid;
+    gap: 12px;
+  }
+  .order-title {
+    font-weight: 600;
+  }
+  .items {
+    list-style: none;
+    display: grid;
+  }
+  .item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 4px 0;
+    border-bottom: 1px solid var(--hairline);
+  }
+  .stepper {
+    display: inline-flex;
+    align-items: center;
+  }
+  .step {
+    width: 44px;
+    height: 44px;
+    border: 1px solid var(--hairline);
+    background: var(--paper);
+    border-radius: 6px;
+    font-size: 1.25rem;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .step:hover {
+    border-color: var(--ink);
+  }
+  .qty {
+    display: inline-block;
+    min-width: 2.2em;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+  .time-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  select {
+    min-height: 44px;
+    padding: 0 10px;
+    border: 1px solid var(--rule-strong);
+    border-radius: 6px;
+    background: var(--paper);
+  }
+  .summary {
+    background: var(--parchment);
+    border-radius: 6px;
+    padding: 14px 16px;
+  }
+  .summary-text {
+    margin-top: 4px;
+    white-space: pre-line;
+  }
+  .demo-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 16px;
+  }
+  .reset {
+    min-height: 44px;
+    background: none;
+    border: 0;
+    padding: 0 4px;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    cursor: pointer;
+  }
+  .demo-foot {
+    font-size: 0.875rem;
+  }
+  @media (max-width: 560px) {
+    .stops {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>
+
+<script>
+  type Stop = { id: string; day: string; town: string; place: string; open: string; close: string };
+  type Item = { id: string; name: string; price: number };
+  const fmt = (mins: number) => {
+    const h = Math.floor(mins / 60);
+    const m = mins % 60;
+    const ap = h >= 12 ? 'pm' : 'am';
+    return `${h % 12 || 12}:${String(m).padStart(2, '0')} ${ap}`;
+  };
+  const toMin = (t: string) => {
+    const [h, m] = t.split(':').map(Number) as [number, number];
+    return h * 60 + m;
+  };
+  document.querySelectorAll<HTMLElement>('[data-truck]').forEach((root) => {
+    const stops = JSON.parse(root.dataset.stops ?? '[]') as Stop[];
+    const menu = JSON.parse(root.dataset.menu ?? '[]') as Item[];
+    const qty: Record<string, number> = Object.fromEntries(menu.map((m) => [m.id, 0]));
+    const time = root.querySelector<HTMLSelectElement>('[data-time]')!;
+    const summary = root.querySelector<HTMLElement>('[data-summary]')!;
+    const copy = root.querySelector<HTMLButtonElement>('[data-copy]')!;
+    const status = root.querySelector<HTMLElement>('[data-copy-status]')!;
+    const radios = [...root.querySelectorAll<HTMLInputElement>('input[name="truck-stop"]')];
+    const current = () => stops.find((s) => s.id === radios.find((r) => r.checked)?.value) ?? stops[0]!;
+
+    const fillTimes = () => {
+      const s = current();
+      const prev = time.value;
+      time.innerHTML = '';
+      for (let t = toMin(s.open) + 15; t <= toMin(s.close) - 15; t += 15) {
+        const o = document.createElement('option');
+        o.value = String(t);
+        o.textContent = fmt(t);
+        time.append(o);
+      }
+      if ([...time.options].some((o) => o.value === prev)) time.value = prev;
+    };
+    const text = () => {
+      const s = current();
+      const lines = menu.filter((m) => qty[m.id]! > 0).map((m) => `${qty[m.id]} × ${m.name}`);
+      if (!lines.length) return '';
+      const total = menu.reduce((sum, m) => sum + qty[m.id]! * m.price, 0);
+      const when = time.selectedOptions[0]?.textContent ?? '';
+      return `Pickup: ${s.day} at ${when}\n${s.place}, ${s.town}\n${lines.join('\n')}\nEstimated total: $${total}`;
+    };
+    const render = () => {
+      menu.forEach((m) => (root.querySelector(`[data-qty="${m.id}"]`)!.textContent = String(qty[m.id])));
+      const t = text();
+      summary.textContent = t || 'Add something to see a summary.';
+      copy.disabled = !t;
+      status.textContent = '';
+    };
+    root.addEventListener('click', async (e) => {
+      const el = (e.target as HTMLElement).closest('button');
+      if (!el) return;
+      if (el.dataset.inc) qty[el.dataset.inc] = Math.min(20, qty[el.dataset.inc]! + 1);
+      if (el.dataset.dec) qty[el.dataset.dec] = Math.max(0, qty[el.dataset.dec]! - 1);
+      if (el.hasAttribute('data-reset')) {
+        menu.forEach((m) => (qty[m.id] = 0));
+        radios.forEach((r, i) => (r.checked = i === 1));
+        fillTimes();
+        time.selectedIndex = 0;
+      }
+      if (el.hasAttribute('data-copy')) {
+        try {
+          await navigator.clipboard.writeText(text());
+          render();
+          status.textContent = 'Copied. Paste it into a text or email.';
+        } catch {
+          status.textContent = 'Copy is blocked here. Select the summary text instead.';
+        }
+        return;
+      }
+      render();
+    });
+    radios.forEach((r) => r.addEventListener('change', () => (fillTimes(), render())));
+    time.addEventListener('change', render);
+    fillTimes();
+    render();
+  });
+</script>

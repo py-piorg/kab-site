@@ -1,0 +1,144 @@
+---
+import PageShell from '../layouts/PageShell.astro';
+import CameraArt from '../components/art/CameraArt.astro';
+import ServiceRow from '../components/ServiceRow.astro';
+import { seasonalExtras, formatPrice } from '../config/pricing';
+import { isSeasonActive } from '../lib/season';
+import { site } from '../config/site';
+const seasonal = isSeasonActive();
+---
+<PageShell
+  title="Kwabena’s Photos"
+  description="Event and portrait photography in Greater Hartford by Kwabena Addai-Boateng. Ask about a session."
+  og="photography"
+>
+  <section class="container hero" aria-labelledby="photo-title">
+    <div class="text">
+      <p class="kicker">Photography</p>
+      <h1 class="display" id="photo-title">Kwabena’s Photos</h1>
+      <p class="lead muted">
+        Events, gatherings and portraits around Greater Hartford, edited and delivered as a private gallery. Tell me what you’re
+        planning and I’ll reply with what’s possible and a price.
+      </p>
+      <div class="actions">
+        <a class="btn" href="/contact?type=photography">Ask about a session</a>
+        <a class="link-arrow" href={`mailto:${site.email}?subject=${encodeURIComponent('Photography question')}`}>Email me <span class="arrow" aria-hidden="true">→</span></a>
+      </div>
+    </div>
+    <figure class="art">
+      <CameraArt />
+      <figcaption class="fig-label">Fig. 09&ensp; Front elevation</figcaption>
+    </figure>
+  </section>
+
+  <section class="section container how" aria-labelledby="how-title">
+    <div class="grid">
+      <h2 class="h3 how-title" id="how-title">How sessions work</h2>
+      <ul class="how-list">
+        <li><strong>Permission first.</strong> I photograph only what the organizer or the people in the photos are comfortable with, and I ask before photographing children.</li>
+        <li><strong>Private delivery.</strong> Edited photographs arrive in a private gallery. Location data is removed from every file.</li>
+        <li><strong>A clear agreement.</strong> Date, length, number of edited photos and delivery are agreed by email before the session.</li>
+      </ul>
+    </div>
+    <p class="gallery-note muted">A portfolio gallery will appear here once I’ve selected photographs I own and have permission to share.</p>
+  </section>
+
+  {
+    seasonal && (
+      <section class="section band" data-seasonal aria-labelledby="season-title">
+        <div class="container">
+          <div class="season-head">
+            <h2 class="h3" id="season-title">This Christmas</h2>
+            <p class="muted">Small seasonal options, all subject to scheduling.</p>
+          </div>
+          <ul class="price-list">
+            {seasonalExtras.map((x) => (
+              <ServiceRow
+                name={x.name}
+                outcome={x.detail}
+                price={formatPrice(x.price, x.unit)}
+                href={x.id === 'slideshow' ? '/contact?type=christmas' : x.id === 'mini' ? '/contact?type=photography' : '/contact?type=general'}
+                linkLabel="Ask"
+              />
+            ))}
+          </ul>
+          <p class="season-foot muted">
+            For churches, the full <a href="/christmas">Christmas media package</a> includes slides, an invitation and photographs.
+          </p>
+        </div>
+      </section>
+    )
+  }
+</PageShell>
+
+<style>
+  .hero {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--gutter);
+    align-items: center;
+    padding-block: clamp(40px, 6vw, 96px) clamp(24px, 3vw, 48px);
+  }
+  .text {
+    grid-column: 1 / span 7;
+    display: grid;
+    gap: 22px;
+  }
+  .art {
+    grid-column: 9 / -1;
+    margin: 0;
+  }
+  .art figcaption {
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid var(--hairline);
+  }
+  .how .grid {
+    row-gap: 24px;
+  }
+  .how-title {
+    grid-column: 1 / span 4;
+  }
+  .how-list {
+    grid-column: 6 / -1;
+    list-style: none;
+    border-top: 1px solid var(--ink);
+  }
+  .how-list li {
+    padding: 18px 0;
+    border-bottom: 1px solid var(--hairline);
+    color: var(--ink-muted);
+  }
+  .how-list strong {
+    color: var(--ink);
+  }
+  .gallery-note {
+    margin-top: 32px;
+    font-size: var(--step-small);
+  }
+  .season-head {
+    display: grid;
+    gap: 8px;
+    margin-bottom: 24px;
+  }
+  .price-list {
+    list-style: none;
+    border-top: 1px solid var(--ink);
+  }
+  .season-foot {
+    margin-top: 20px;
+    font-size: var(--step-small);
+  }
+  @media (max-width: 899px) {
+    .text,
+    .art,
+    .how-title,
+    .how-list {
+      grid-column: 1 / -1;
+    }
+    .art {
+      max-width: 380px;
+      margin-top: 32px;
+    }
+  }
+</style>

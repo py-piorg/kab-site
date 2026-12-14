@@ -1,0 +1,20 @@
+---
+// /booking is the same flow as /contact. On Netlify a 301 in netlify.toml handles this first;
+// this page covers local previews and other hosts, and keeps the query string.
+import { site } from '../config/site';
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Start a project · {site.name}</title>
+    <link rel="canonical" href={new URL('/contact', Astro.site).href} />
+    <script is:inline>location.replace('/contact' + location.search + location.hash);</script>
+    <noscript><meta http-equiv="refresh" content="0; url=/contact" /></noscript>
+  </head>
+  <body style="font-family: system-ui, sans-serif; background:#faf9f5; color:#20201d; padding: 24px">
+    <p>This page moved to <a href="/contact">Start a project</a>.</p>
+  </body>
+</html>

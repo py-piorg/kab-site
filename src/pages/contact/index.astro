@@ -1,0 +1,70 @@
+---
+import PageShell from '../../layouts/PageShell.astro';
+import InquiryForm from '../../components/InquiryForm.astro';
+import { site } from '../../config/site';
+---
+<PageShell
+  title="Start a project"
+  description="Ask Kwabena Addai-Boateng about a website, Christmas media for a church, photography or something else. Reply by email from East Hartford, CT."
+  og="contact"
+>
+  <section class="container section contact" aria-labelledby="contact-title">
+    <div class="grid">
+      <div class="intro">
+        <h1 class="display" id="contact-title">Start a project</h1>
+        <p class="lead muted">Tell me what you’re working on. I reply by email, usually with a few questions and a rough price.</p>
+        <dl class="facts">
+          <div><dt>Email</dt><dd><a href={`mailto:${site.email}`}>{site.email}</a></dd></div>
+          <div><dt>Based in</dt><dd>{site.locationShort}</dd></div>
+          <div><dt>What happens next</dt><dd>I read it myself and reply. Nothing is booked or charged until we agree on it in writing.</dd></div>
+        </dl>
+      </div>
+      <div class="form-col">
+        <InquiryForm />
+      </div>
+    </div>
+  </section>
+</PageShell>
+
+<style>
+  .contact .grid {
+    row-gap: 40px;
+    align-items: start;
+  }
+  .intro {
+    grid-column: 1 / span 4;
+    display: grid;
+    gap: 20px;
+    position: sticky;
+    top: 24px;
+  }
+  .intro .display {
+    font-size: clamp(2.75rem, 1.8rem + 3vw, 4.5rem);
+  }
+  .facts {
+    margin: 12px 0 0;
+    border-top: 1px solid var(--hairline);
+  }
+  .facts div {
+    padding: 14px 0;
+    border-bottom: 1px solid var(--hairline);
+  }
+  dt {
+    font-size: var(--step-fig);
+    font-family: var(--mono);
+    color: var(--ink-muted);
+  }
+  dd {
+    margin: 4px 0 0;
+  }
+  .form-col {
+    grid-column: 6 / -1;
+  }
+  @media (max-width: 899px) {
+    .intro,
+    .form-col {
+      grid-column: 1 / -1;
+      position: static;
+    }
+  }
+</style>

@@ -1,0 +1,437 @@
+---
+/**
+ * Fig. 01 — A change of focus.
+ * An exploded camera lens drawn like a margin sketch: a metal ring, an aperture,
+ * and an image plane where a small botanical study comes into focus.
+ */
+import { ANGLE, SQUASH, RADIUS, STATES, frame, apertureBlades, fmt, r2 } from '../../lib/lens';
+
+interface Props {
+  /** Show the caption and the Explode/Assemble control. */
+  interactive?: boolean;
+  id?: string;
+}
+const { interactive = true, id = 'fig-lens' } = Astro.props;
+
+const f = frame(STATES.exploded.ring, STATES.exploded.image);
+const rot = `rotate(${r2(ANGLE)})`;
+const sq = `scale(1 ${SQUASH})`;
+const { blades, opening } = apertureBlades();
+
+// Ring ticks: a measured arc on the front face.
+const ticks = Array.from({ length: 13 }, (_, i) => {
+  const deg = 96 + i * 6;
+  const a = (deg * Math.PI) / 180;
+  const long = i % 4 === 0;
+  const r1 = RADIUS.ring - (long ? 8 : 5);
+  const r2v = RADIUS.ring - 1;
+  return `M${r2(r1 * Math.cos(a))} ${r2(r1 * Math.sin(a))} L${r2(r2v * Math.cos(a))} ${r2(r2v * Math.sin(a))}`;
+}).join(' ');
+
+const screw = (deg: number, r: number) => {
+  const a = (deg * Math.PI) / 180;
+  return { x: r2(r * Math.cos(a)), y: r2(r * Math.sin(a)), slot: deg + 35 };
+};
+const screws = [screw(28, RADIUS.ring - 13), screw(212, RADIUS.ring - 13)];
+const inner = RADIUS.ring - 24;
+const ringPath = `M${RADIUS.ring} 0 A${RADIUS.ring} ${RADIUS.ring} 0 1 0 ${-RADIUS.ring} 0 A${RADIUS.ring} ${RADIUS.ring} 0 1 0 ${RADIUS.ring} 0 Z M${inner} 0 A${inner} ${inner} 0 1 1 ${-inner} 0 A${inner} ${inner} 0 1 1 ${inner} 0 Z`;
+
+// Botanical study, drawn upright in screen space and clipped to the image plane.
+const leaf = (x: number, y: number, deg: number, l = 15, w = 5.5) =>
+  `<path transform="translate(${x} ${y}) rotate(${deg})" d="M0 0 Q${l / 2} ${-w} ${l} 0 Q${l / 2} ${w} 0 0Z"/>`;
+const plant = `
+  <path class="stem" d="M7 56 C 5 34, -2 12, 0 -8 S 2 -40, -4 -58"/>
+  <path class="stem fine" d="M1 2 C 10 -6, 18 -12, 26 -24"/>
+  <path class="stem fine" d="M0 -18 C -10 -24, -17 -30, -24 -42"/>
+  <path class="stem fine" d="M3 26 C -6 20, -14 18, -24 12"/>
+  <path class="stem fine" d="M18 -12 C 22 -10, 27 -9, 31 -11"/>
+  <g class="leaves">
+    ${leaf(26, -24, -58)}${leaf(18, -12, -14, 13, 4.6)}${leaf(-24, -42, -122)}${leaf(-13, -27, -150, 12, 4.4)}
+    ${leaf(-24, 12, -168, 14, 5)}${leaf(-4, -58, -100, 12, 4.6)}${leaf(6, 40, -18, 11, 4)}${leaf(-10, 19, -200, 11, 4)}
+  </g>
+  <circle class="seed" cx="31" cy="-12" r="1.7"/><circle class="seed" cx="-27" cy="-46" r="1.4"/><circle class="seed" cx="-6" cy="-62" r="1.5"/>
+`;
+---
+<figure class="lens-figure" id={id} data-lens>
+  <svg
+    class="lens"
+    viewBox="0 0 600 530"
+    role="img"
+    aria-labelledby={`${id}-title ${id}-desc`}
+    focusable="false"
+  >
+    <title id={`${id}-title`}>A change of focus</title>
+    <desc id={`${id}-desc`}>
+      Ink drawing of an exploded camera lens along a rising optical axis: a metal ring with measured ticks and two screws,
+      an aperture of six curved blades around a warm clay opening, and a pale blue image plane holding a small branching plant.
+    </desc>
+    <defs>
+      <clipPath id={`${id}-plane-clip`}>
+        <ellipse cx="0" cy="0" rx={RADIUS.image - 3} ry={(RADIUS.image - 3) * SQUASH} transform={rot}></ellipse>
+      </clipPath>
+      <pattern id={`${id}-hatch`} width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(-30)">
+        <line x1="0" y1="0" x2="0" y2="5" class="hatch-line"></line>
+      </pattern>
+    </defs>
+
+    <!-- Construction: centerline, arcs and registration marks -->
+    <g class="construct" aria-hidden="true">
+      <path class="axis" d={`M${fmt({ x: 22, y: 499 })} L${fmt({ x: 584, y: 87 })}`}></path>
+      <path class="arc" d="M 470 393 A 205 205 0 0 1 358 487"></path>
+      <path class="arc faint" d="M 503 380 A 238 238 0 0 1 372 520"></path>
+      <path class="reg" d="M 464 404 l 12 -8 M 466 392 l 8 12"></path>
+      <path class="reg" d="M 360 480 l 0 14 M 353 487 l 14 0"></path>
+      <circle class="reg" cx="305" cy="292" r="2.2"></circle>
+    </g>
+
+    <!-- Dimension between ring and image plane -->
+    <g class="dimension" aria-hidden="true">
+      <path data-dim="ext1" d={f.dimension.ext1}></path>
+      <path data-dim="ext2" d={f.dimension.ext2}></path>
+      <path data-dim="line" d={f.dimension.line}></path>
+      <path data-dim="tick1" class="tick" d={f.dimension.tick1}></path>
+      <path data-dim="tick2" class="tick" d={f.dimension.tick2}></path>
+      <text data-dim="label" x={r2(f.dimension.label.x)} y={r2(f.dimension.label.y)} class="dim-label">f</text>
+    </g>
+
+    <!-- 3. Image plane (furthest) -->
+    <g class="plane plane-image" data-plane="image" transform={`translate(${fmt(f.image)})`}>
+      <g transform={rot}>
+        <path class="edge back" d={`M${-RADIUS.image} 0 L${-RADIUS.image} -7 M${RADIUS.image} 0 L${RADIUS.image} -7`}></path>
+        <g transform="translate(0 -7)"><g transform={sq}><circle class="glass back" r={RADIUS.image}></circle></g></g>
+        <g transform={sq}>
+          <circle class="glass" r={RADIUS.image}></circle>
+          <circle class="glass-inner" r={RADIUS.image - 12}></circle>
+        </g>
+      </g>
+      <g clip-path={`url(#${id}-plane-clip)`}>
+        <g class="botanical ghost" data-ghost="a" transform="translate(5 -3.6)" opacity="0.34" set:html={plant}></g>
+        <g class="botanical ghost" data-ghost="b" transform="translate(-5 3.6)" opacity="0.34" set:html={plant}></g>
+        <g class="botanical" data-sharp set:html={plant}></g>
+      </g>
+      <g transform={rot}>
+        <g transform={sq}>
+          <circle class="edge" r={RADIUS.image}></circle>
+        </g>
+        <g transform="rotate(1.6) scale(1.012)"><g transform={sq}><circle class="sketch" r={RADIUS.image}></circle></g></g>
+      </g>
+    </g>
+
+    <!-- 2. Aperture (fixed at the middle of the axis) -->
+    <g class="plane plane-aperture" transform={`translate(${fmt(f.aperture)})`}>
+      <g transform={rot}>
+        <path class="edge back" d={`M${-RADIUS.aperture} 0 L${-RADIUS.aperture} -9 M${RADIUS.aperture} 0 L${RADIUS.aperture} -9`}></path>
+        <g transform="translate(0 -9)"><g transform={sq}><circle class="plate back" r={RADIUS.aperture}></circle></g></g>
+        <g transform={sq}>
+          <circle class="plate" r={RADIUS.aperture}></circle>
+          <path class="opening" d={opening}></path>
+          {blades.map((b, i) => <path class={`blade ${i % 2 ? 'alt' : ''}`} d={b}></path>)}
+          <path class="blade-shade" d={blades[2]} fill={`url(#${id}-hatch)`}></path>
+          <circle class="edge" r={RADIUS.aperture}></circle>
+          <circle class="edge thin" r={RADIUS.aperture - 9}></circle>
+        </g>
+      </g>
+    </g>
+
+    <!-- Rays converging on the focus -->
+    <g class="rays" aria-hidden="true">
+      <path data-ray="0" d={f.rays[0]}></path>
+      <path data-ray="1" d={f.rays[1]}></path>
+    </g>
+
+    <!-- 1. Front ring (nearest) -->
+    <g class="plane plane-ring" data-plane="ring" transform={`translate(${fmt(f.ring)})`}>
+      <g transform={rot}>
+        <g transform="translate(0 -14)"><g transform={sq}><path class="metal back" fill-rule="evenodd" d={ringPath}></path></g></g>
+        <path class="edge" d={`M${-RADIUS.ring} 0 L${-RADIUS.ring} -14 M${RADIUS.ring} 0 L${RADIUS.ring} -14`}></path>
+        <g transform={sq}>
+          <path class="metal" fill-rule="evenodd" d={ringPath}></path>
+          <circle class="edge thin" r={RADIUS.ring - 9}></circle>
+          <path class="ticks" d={ticks}></path>
+          {
+            screws.map((s) => (
+              <g transform={`translate(${s.x} ${s.y})`}>
+                <circle class="screw" r="5.4" />
+                <path class="slot" d={`M${r2(-4 * Math.cos((s.slot * Math.PI) / 180))} ${r2(-4 * Math.sin((s.slot * Math.PI) / 180))} L${r2(4 * Math.cos((s.slot * Math.PI) / 180))} ${r2(4 * Math.sin((s.slot * Math.PI) / 180))}`} />
+              </g>
+            ))
+          }
+        </g>
+        <g transform="rotate(-1.2) scale(1.008)"><g transform={sq}><circle class="sketch" r={RADIUS.ring + 1}></circle></g></g>
+      </g>
+    </g>
+  </svg>
+  {
+    interactive && (
+      <figcaption class="lens-caption">
+        <span class="fig-label">Fig. 01&ensp; A change of focus</span>
+        <button class="lens-toggle js-only" type="button" data-lens-toggle>
+          Assemble lens
+        </button>
+      </figcaption>
+    )
+  }
+</figure>
+
+<style>
+  .lens-figure {
+    margin: 0;
+  }
+  .lens {
+    width: 100%;
+    height: auto;
+    overflow: visible;
+    pointer-events: none;
+  }
+  .lens :global(*) {
+    vector-effect: non-scaling-stroke;
+  }
+  .lens :global(path),
+  .lens :global(circle),
+  .lens :global(ellipse),
+  .lens :global(line) {
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .construct .axis {
+    fill: none;
+    stroke: var(--ink-muted);
+    stroke-width: 0.8;
+    stroke-dasharray: 22 5 2 5;
+  }
+  .construct .arc {
+    fill: none;
+    stroke: var(--ink-muted);
+    stroke-width: 0.7;
+    opacity: 0.75;
+  }
+  .construct .arc.faint {
+    opacity: 0.4;
+    stroke-dasharray: 3 5;
+  }
+  .construct .reg {
+    fill: none;
+    stroke: var(--ink-muted);
+    stroke-width: 0.8;
+  }
+  .dimension :global(path) {
+    fill: none;
+    stroke: var(--ink-muted);
+    stroke-width: 0.7;
+  }
+  .dimension .tick {
+    stroke: var(--ink);
+    stroke-width: 1;
+  }
+  .dim-label {
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 17px;
+    fill: var(--ink-muted);
+    text-anchor: middle;
+    dominant-baseline: middle;
+  }
+  .rays :global(path) {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 0.8;
+    stroke-dasharray: 4 4;
+    opacity: 0.85;
+  }
+  .edge,
+  .plane :global(.edge) {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 1.3;
+  }
+  .plane :global(.edge.thin) {
+    stroke-width: 0.7;
+  }
+  .plane :global(.edge.back) {
+    stroke-width: 1;
+  }
+  .plane :global(.back) {
+    stroke: var(--ink);
+    stroke-width: 1;
+  }
+  .plane :global(.metal) {
+    fill: var(--paper);
+    stroke: var(--ink);
+    stroke-width: 1.4;
+  }
+  .plane :global(.metal.back) {
+    fill: #e9e6dc;
+  }
+  .plane :global(.ticks) {
+    stroke: var(--ink);
+    stroke-width: 0.9;
+    fill: none;
+  }
+  .plane :global(.screw) {
+    fill: var(--parchment);
+    stroke: var(--ink);
+    stroke-width: 1;
+  }
+  .plane :global(.slot) {
+    stroke: var(--ink);
+    stroke-width: 1.1;
+  }
+  .plane :global(.plate) {
+    fill: var(--paper);
+    stroke: var(--ink);
+    stroke-width: 1;
+  }
+  .plane :global(.plate.back) {
+    fill: #ebe8de;
+  }
+  .plane :global(.opening) {
+    fill: var(--clay);
+    stroke: none;
+  }
+  .plane :global(.blade) {
+    fill: #f6f4ee;
+    stroke: var(--ink);
+    stroke-width: 0.95;
+  }
+  .plane :global(.blade.alt) {
+    fill: #efece3;
+  }
+  .plane :global(.blade-shade) {
+    stroke: none;
+    opacity: 0.6;
+  }
+  .lens :global(.hatch-line) {
+    stroke: var(--ink-muted);
+    stroke-width: 0.6;
+  }
+  .plane :global(.glass) {
+    fill: var(--cornflower);
+    fill-opacity: 0.26;
+    stroke: none;
+  }
+  .plane :global(.glass.back) {
+    fill-opacity: 0.12;
+    stroke: var(--ink);
+    stroke-width: 0.8;
+    stroke-opacity: 0.6;
+  }
+  .plane :global(.glass-inner) {
+    fill: none;
+    stroke: var(--ink-muted);
+    stroke-width: 0.6;
+    stroke-dasharray: 2 4;
+  }
+  .plane :global(.sketch) {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 0.6;
+    opacity: 0.4;
+  }
+  .lens :global(.botanical .stem) {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 1.2;
+  }
+  .lens :global(.botanical .stem.fine) {
+    stroke-width: 0.9;
+  }
+  .lens :global(.botanical .leaves path) {
+    fill: var(--paper);
+    fill-opacity: 0.7;
+    stroke: var(--ink);
+    stroke-width: 0.9;
+  }
+  .lens :global(.botanical .seed) {
+    fill: var(--ink);
+  }
+  .lens-caption {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 20px;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--hairline);
+  }
+  .lens-toggle {
+    position: relative;
+    z-index: 1;
+    min-height: 44px;
+    padding: 0 14px;
+    border: 1px solid var(--rule-strong);
+    border-radius: var(--radius);
+    background: var(--paper);
+    font-size: var(--step-small);
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease);
+  }
+  .lens-toggle:hover {
+    background: var(--parchment);
+    border-color: var(--ink);
+  }
+</style>
+
+<script>
+  import { STATES, frame, easeInOut, fmt, r2 } from '../../lib/lens';
+
+  const DURATION = 560;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+
+  document.querySelectorAll<HTMLElement>('[data-lens]').forEach((fig) => {
+    const btn = fig.querySelector<HTMLButtonElement>('[data-lens-toggle]');
+    if (!btn) return;
+    const ring = fig.querySelector<SVGGElement>('[data-plane="ring"]')!;
+    const image = fig.querySelector<SVGGElement>('[data-plane="image"]')!;
+    const rays = [...fig.querySelectorAll<SVGPathElement>('[data-ray]')];
+    const dim = (k: string) => fig.querySelector<SVGElement>(`[data-dim="${k}"]`)!;
+    const ghosts = [...fig.querySelectorAll<SVGGElement>('[data-ghost]')];
+
+    let progress = 0; // 0 = exploded, 1 = assembled
+    let target = 0;
+    let raf = 0;
+
+    const draw = (p: number) => {
+      const e = STATES.exploded;
+      const a = STATES.assembled;
+      const f = frame(e.ring + (a.ring - e.ring) * p, e.image + (a.image - e.image) * p);
+      ring.setAttribute('transform', `translate(${fmt(f.ring)})`);
+      image.setAttribute('transform', `translate(${fmt(f.image)})`);
+      rays.forEach((r, i) => r.setAttribute('d', f.rays[i]!));
+      (['line', 'ext1', 'ext2', 'tick1', 'tick2'] as const).forEach((k) => dim(k).setAttribute('d', f.dimension[k]));
+      const label = dim('label');
+      label.setAttribute('x', String(r2(f.dimension.label.x)));
+      label.setAttribute('y', String(r2(f.dimension.label.y)));
+      ghosts.forEach((g, i) => {
+        const s = i ? -1 : 1;
+        g.setAttribute('transform', `translate(${r2(5 * s * f.blur)} ${r2(-3.6 * s * f.blur)})`);
+        g.setAttribute('opacity', String(r2(0.34 * f.blur)));
+      });
+    };
+
+    const animate = (from: number, to: number) => {
+      cancelAnimationFrame(raf);
+      if (reduce.matches) {
+        progress = to;
+        draw(to);
+        return;
+      }
+      const start = performance.now();
+      const span = Math.abs(to - from) || 1;
+      const step = (now: number) => {
+        const k = Math.min(1, (now - start) / (DURATION * span));
+        progress = from + (to - from) * easeInOut(k);
+        draw(progress);
+        if (k < 1) raf = requestAnimationFrame(step);
+      };
+      raf = requestAnimationFrame(step);
+    };
+
+    btn.addEventListener('click', () => {
+      target = target ? 0 : 1;
+      btn.textContent = target ? 'Explode view' : 'Assemble lens';
+      animate(progress, target);
+    });
+  });
+</script>

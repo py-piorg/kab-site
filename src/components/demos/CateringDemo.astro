@@ -1,0 +1,178 @@
+---
+/** Interactive concept: guest count and pickup time turn into a useful catering inquiry preview. Nothing is sent. */
+---
+<div class="demo catering" data-catering>
+  <div class="demo-head">
+    <p class="demo-tag">Interactive concept · fictional business</p>
+    <h3 class="h4">Willow Street Kitchen — catering request</h3>
+  </div>
+  <form class="cat-form" data-cat-form onsubmit="return false" aria-describedby="cat-note">
+    <label class="row">
+      <span>Guests</span>
+      <span class="guest-input">
+        <input type="range" min="10" max="150" step="5" value="40" data-guests-range aria-label="Guests, slider" />
+        <input type="number" min="10" max="150" step="1" value="40" data-guests inputmode="numeric" aria-label="Guests" />
+      </span>
+    </label>
+    <label class="row">
+      <span>Pickup day</span>
+      <select data-day>
+        <option>Friday</option><option selected>Saturday</option><option>Sunday</option>
+      </select>
+    </label>
+    <label class="row">
+      <span>Pickup time</span>
+      <select data-pickup>
+        <option value="10:30">10:30 am</option><option value="11:30" selected>11:30 am</option><option value="13:00">1:00 pm</option><option value="16:00">4:00 pm</option>
+      </select>
+    </label>
+    <fieldset class="row trays">
+      <legend>Main tray</legend>
+      <label><input type="radio" name="cat-main" value="Jollof rice with chicken" checked /> Jollof rice with chicken</label>
+      <label><input type="radio" name="cat-main" value="Vegetable rice and beans" /> Vegetable rice and beans</label>
+    </fieldset>
+  </form>
+  <div class="preview" aria-live="polite">
+    <p class="fig-label">What the kitchen would receive</p>
+    <p class="preview-text" data-cat-preview>
+      Catering request: 40 guests, pickup Saturday at 11:30 am. Jollof rice with chicken. Suggested: 3 full trays plus 1 tray of
+      salad. Please confirm availability and price.
+    </p>
+  </div>
+  <div class="demo-actions">
+    <button type="button" class="reset" data-cat-reset>Reset</button>
+  </div>
+  <p class="demo-foot muted" id="cat-note">A concept. There is no send button on purpose: no request is sent and no personal details are asked for.</p>
+</div>
+
+<style>
+  .demo {
+    background: var(--paper);
+    border: 1px solid var(--rule-strong);
+    border-radius: 8px;
+    padding: clamp(18px, 3vw, 28px);
+    display: grid;
+    gap: 18px;
+  }
+  .demo-tag {
+    font-family: var(--mono);
+    font-size: var(--step-fig);
+    color: var(--clay-deep);
+    margin-bottom: 6px;
+  }
+  .cat-form {
+    display: grid;
+    gap: 10px;
+  }
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 16px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--hairline);
+  }
+  .guest-input {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+  }
+  input[type='range'] {
+    width: min(180px, 40vw);
+    accent-color: var(--clay-deep);
+    min-height: 44px;
+  }
+  input[type='number'] {
+    width: 4.5em;
+    min-height: 44px;
+    padding: 0 8px;
+    border: 1px solid var(--rule-strong);
+    border-radius: 6px;
+    background: var(--paper);
+  }
+  select {
+    min-height: 44px;
+    padding: 0 10px;
+    border: 1px solid var(--rule-strong);
+    border-radius: 6px;
+    background: var(--paper);
+  }
+  .trays {
+    border: 0;
+    margin: 0;
+    padding: 0 0 10px;
+    display: grid;
+    justify-content: stretch;
+    gap: 2px;
+  }
+  .trays legend {
+    padding: 0 0 4px;
+    float: left;
+    width: 100%;
+  }
+  .trays label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 40px;
+  }
+  .trays input {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--clay-deep);
+  }
+  .preview {
+    background: var(--parchment);
+    border-radius: 6px;
+    padding: 14px 16px;
+  }
+  .preview-text {
+    margin-top: 4px;
+  }
+  .reset {
+    min-height: 44px;
+    background: none;
+    border: 0;
+    padding: 0 4px;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    cursor: pointer;
+  }
+  .demo-foot {
+    font-size: 0.875rem;
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-catering]').forEach((root) => {
+    const range = root.querySelector<HTMLInputElement>('[data-guests-range]')!;
+    const num = root.querySelector<HTMLInputElement>('[data-guests]')!;
+    const day = root.querySelector<HTMLSelectElement>('[data-day]')!;
+    const pickup = root.querySelector<HTMLSelectElement>('[data-pickup]')!;
+    const out = root.querySelector<HTMLElement>('[data-cat-preview]')!;
+    const form = root.querySelector<HTMLFormElement>('[data-cat-form]')!;
+    const clamp = (n: number) => Math.min(150, Math.max(10, Math.round(n) || 10));
+    const update = () => {
+      const guests = clamp(Number(num.value));
+      const main = root.querySelector<HTMLInputElement>('input[name="cat-main"]:checked')?.value ?? '';
+      const trays = Math.ceil(guests / 15);
+      const salad = Math.max(1, Math.ceil(guests / 40));
+      const time = pickup.selectedOptions[0]?.textContent ?? '';
+      const early = pickup.value === '10:30' && guests > 80 ? ' Large orders before 11 am may need an earlier confirmation.' : '';
+      out.textContent = `Catering request: ${guests} guests, pickup ${day.value} at ${time}. ${main}. Suggested: ${trays} full tray${trays > 1 ? 's' : ''} plus ${salad} tray${salad > 1 ? 's' : ''} of salad. Please confirm availability and price.${early}`;
+    };
+    range.addEventListener('input', () => ((num.value = range.value), update()));
+    num.addEventListener('input', () => {
+      range.value = String(clamp(Number(num.value)));
+      update();
+    });
+    num.addEventListener('change', () => ((num.value = String(clamp(Number(num.value)))), update()));
+    form.addEventListener('change', update);
+    root.querySelector('[data-cat-reset]')!.addEventListener('click', () => {
+      form.reset();
+      update();
+    });
+    update();
+  });
+</script>

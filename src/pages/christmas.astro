@@ -1,0 +1,385 @@
+---
+import PageShell from '../layouts/PageShell.astro';
+import ProgramArt from '../components/art/ProgramArt.astro';
+import SlideDeck from '../components/christmas/SlideDeck.astro';
+import Invitation from '../components/christmas/Invitation.astro';
+import { christmasSeason } from '../config/season';
+import { isSeasonActive } from '../lib/season';
+import { seasonalExtras } from '../config/pricing';
+import { site } from '../config/site';
+import fs from 'node:fs';
+import path from 'node:path';
+
+const active = isSeasonActive();
+const price = christmasSeason.packagePrice;
+const slideshow = seasonalExtras.find((e) => e.id === 'slideshow')!;
+// The MP4 is optional. It is only linked if it has been exported into /public/media.
+const hasVideo = fs.existsSync(path.join(process.cwd(), 'public/media/invitation-sample.mp4'));
+const video = hasVideo ? { src: '/media/invitation-sample.mp4', poster: '/media/invitation-poster.jpg' } : null;
+
+const deliverables = [
+  {
+    n: '01',
+    title: 'A slideshow for the room',
+    what: 'Welcome, order of service, readings, announcements and a closing slide, set large enough to read from the back row.',
+    you: 'You send the order of service, reading references and any announcements.',
+  },
+  {
+    n: '02',
+    title: 'A short invitation to share',
+    what: 'A silent 15–20 second video and a still image, sized for email, text messages and social media.',
+    you: 'You send the date, time, place and one sentence of welcome.',
+  },
+  {
+    n: '03',
+    title: 'Photographs of the gathering',
+    what: 'Coverage of the service, edited and delivered as a private gallery for the church to use.',
+    you: 'You tell me which people or areas should stay off camera.',
+  },
+];
+---
+<PageShell
+  title={active ? 'Christmas media for your church' : 'Christmas media samples'}
+  description={
+    active
+      ? `A slideshow for the room, a short invitation to share and photographs of the gathering. One $${price} package for churches in Greater Hartford.`
+      : 'Sample Christmas service slides and invitation for churches, by Kwabena Addai-Boateng in East Hartford, CT.'
+  }
+  og="christmas"
+  mainClass="xmas"
+>
+  <section class="container hero" aria-labelledby="xmas-title">
+    <div class="hero-text">
+      {
+        active && (
+          <div data-seasonal>
+            <p class="kicker">For churches in Greater Hartford · Christmas {new Date(christmasSeason.endsAt).getFullYear()}</p>
+            <h1 class="display" id="xmas-title">Christmas media for your church.</h1>
+            <p class="lead">
+              A slideshow for the room, a short invitation to share and photographs of the gathering. One ${price} package for churches
+              in Greater Hartford.
+            </p>
+            <div class="actions">
+              <a class="btn btn--ever" href="/contact?type=christmas">Ask about your date</a>
+              <a class="link-arrow" href="#sample">Preview the sample <span class="arrow" aria-hidden="true">→</span></a>
+            </div>
+            <p class="fine muted">Asking is not booking. No payment or deposit is taken here.</p>
+          </div>
+        )
+      }
+      <div data-season-archive hidden={active}>
+        <p class="kicker">Sample archive</p>
+        {active ? <p class="display" role="heading" aria-level="1">Christmas media samples</p> : <h1 class="display" id="xmas-title">Christmas media samples</h1>}
+        <p class="lead">
+          The seasonal package has ended for this year. The sample slides and invitation are still here. If you are planning something
+          for your church, I am happy to talk about it.
+        </p>
+        <div class="actions">
+          <a class="btn btn--ever" href="/contact?type=general">Ask about a project</a>
+          <a class="link-arrow" href="#sample">See the sample <span class="arrow" aria-hidden="true">→</span></a>
+        </div>
+      </div>
+    </div>
+    <figure class="hero-art">
+      <ProgramArt />
+      <figcaption class="fig-label">Fig. 06&ensp; An order of service, folded</figcaption>
+    </figure>
+  </section>
+
+  <div class="container"><hr class="gold-line" /></div>
+
+  <section class="section container" aria-labelledby="package-title">
+    <div class="grid">
+      <div class="pkg-head">
+        <h2 class="h2" id="package-title">What’s in the package</h2>
+        <p class="pkg-price" data-seasonal>
+          <span class="amount">${price}</span>
+          <span class="muted">for all three, for one service</span>
+        </p>
+      </div>
+      <ol class="deliverables">
+        {
+          deliverables.map((d) => (
+            <li>
+              <span class="fig-label">{d.n}</span>
+              <div>
+                <h3 class="h4">{d.title}</h3>
+                <p>{d.what}</p>
+                <p class="you"><span class="you-label">From the church:</span> {d.you}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <section class="section band" id="sample" aria-labelledby="sample-title">
+    <div class="container">
+      <div class="sample-head">
+        <p class="kicker">Demonstration · fictional service</p>
+        <h2 class="h2" id="sample-title">Preview the sample</h2>
+        <p class="muted sample-intro">
+          Five slides and a short invitation for a made-up candlelight service at a made-up chapel. Nothing here is a real booking,
+          a real congregation or real event footage.
+        </p>
+      </div>
+      <div class="grid sample-grid">
+        <div class="deck-col">
+          <h3 class="h4 sub-h">The slideshow</h3>
+          <SlideDeck />
+        </div>
+        <div class="invite-col">
+          <h3 class="h4 sub-h">The invitation</h3>
+          <Invitation video={video} />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section container" aria-labelledby="confirm-title">
+    <div class="grid">
+      <div class="confirm-text">
+        <h2 class="h2" id="confirm-title">Before anything is booked</h2>
+        <p class="lead muted">
+          When you ask about a date, I reply with questions, not an invoice. We agree on these together first.
+        </p>
+      </div>
+      <ul class="confirm-list">
+        <li><strong>Timing</strong> when slides and the invitation are due, and when I arrive.</li>
+        <li><strong>Event length</strong> how long the service runs and what I photograph.</li>
+        <li><strong>Photo count</strong> roughly how many edited photographs you receive.</li>
+        <li><strong>Revisions</strong> how many rounds of changes to the slides and invitation.</li>
+        <li><strong>Delivery</strong> how and when the files reach you.</li>
+        <li><strong>Location</strong> the church and its town, within Greater Hartford.</li>
+      </ul>
+    </div>
+    <div class="grid notes">
+      <div class="note">
+        <h3 class="h4">Photographs and permission</h3>
+        <p>
+          Photography follows your church’s permissions. Before the service, the organizer can point out people, families or areas that
+          should stay off camera, and I keep to that.
+        </p>
+      </div>
+      <div class="note">
+        <h3 class="h4">Why me</h3>
+        <p>I play piano at my church and prepared 134 lyric slides for nine songs at a youth event.</p>
+      </div>
+      <div class="note" data-seasonal>
+        <h3 class="h4">Only need slides?</h3>
+        <p>A standalone church slideshow is ${slideshow.price}. <a href="/contact?type=christmas">Ask about slides only</a>.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section--tight container closing" aria-label="Ask about your date">
+    <div class="closing-inner">
+      <p class="h3">{active ? 'Have a date in mind, or not yet?' : 'Planning something for your church?'}</p>
+      <div class="actions">
+        {active && <a class="btn btn--ever" data-seasonal href="/contact?type=christmas">Ask about your date</a>}
+        <a class="btn btn--ever" data-season-archive hidden={active} href="/contact?type=general">Ask about a project</a>
+        <a class="link-arrow" href={`mailto:${site.email}?subject=${encodeURIComponent('Christmas media question')}`}>Email {site.email} <span class="arrow" aria-hidden="true">→</span></a>
+      </div>
+    </div>
+  </section>
+</PageShell>
+
+<style>
+  :global(main.xmas) {
+    --ever: #24453a;
+    --gold: #a8873e;
+    background: #fbf8f0;
+  }
+  :global(main.xmas) .band {
+    background: #f3efe3;
+  }
+  .hero {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--gutter);
+    align-items: center;
+    padding-block: clamp(40px, 6vw, 96px) clamp(32px, 4vw, 64px);
+  }
+  .hero-text {
+    grid-column: 1 / span 7;
+  }
+  .hero-text > div:not([hidden]) {
+    display: grid;
+    gap: 22px;
+  }
+  .hero-text .display {
+    color: var(--ever);
+    font-size: clamp(2.75rem, 1.5rem + 4vw, 5.5rem);
+  }
+  .fine {
+    font-size: var(--step-small);
+  }
+  .btn--ever {
+    background: var(--ever);
+    border-color: var(--ever);
+  }
+  .btn--ever:hover {
+    background: #1a332b;
+  }
+  .hero-art {
+    grid-column: 9 / -1;
+    margin: 0;
+  }
+  .hero-art figcaption {
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid var(--hairline);
+  }
+  .gold-line {
+    border: 0;
+    height: 1px;
+    background: var(--gold);
+    margin: 0;
+    opacity: 0.8;
+  }
+  .pkg-head {
+    grid-column: 1 / span 5;
+    display: grid;
+    gap: 20px;
+    align-content: start;
+  }
+  .pkg-head .h2 {
+    color: var(--ever);
+  }
+  .pkg-price {
+    display: grid;
+    gap: 2px;
+  }
+  .amount {
+    font-family: var(--serif);
+    font-size: clamp(3rem, 2rem + 3vw, 4.5rem);
+    line-height: 1;
+    letter-spacing: -0.03em;
+    color: var(--ever);
+  }
+  .deliverables {
+    grid-column: 7 / -1;
+    list-style: none;
+    border-top: 1px solid var(--ever);
+  }
+  .deliverables li {
+    display: grid;
+    grid-template-columns: 44px 1fr;
+    gap: 12px;
+    padding: 24px 0;
+    border-bottom: 1px solid var(--hairline);
+  }
+  .deliverables .fig-label {
+    padding-top: 6px;
+    color: var(--gold);
+  }
+  .deliverables h3 {
+    margin-bottom: 6px;
+  }
+  .you {
+    margin-top: 8px;
+    font-size: var(--step-small);
+    color: var(--ink-muted);
+  }
+  .you-label {
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .sample-head {
+    max-width: 62ch;
+    display: grid;
+    gap: 12px;
+    margin-bottom: 40px;
+  }
+  .sample-head .h2 {
+    color: var(--ever);
+  }
+  .sample-grid {
+    row-gap: 48px;
+    align-items: start;
+  }
+  .deck-col {
+    grid-column: 1 / span 8;
+  }
+  .invite-col {
+    grid-column: 9 / -1;
+  }
+  .sub-h {
+    margin-bottom: 14px;
+  }
+  .confirm-text {
+    grid-column: 1 / span 5;
+    display: grid;
+    gap: 16px;
+    align-content: start;
+  }
+  .confirm-text .h2 {
+    color: var(--ever);
+  }
+  .confirm-list {
+    grid-column: 7 / -1;
+    list-style: none;
+    border-top: 1px solid var(--ever);
+  }
+  .confirm-list li {
+    display: grid;
+    grid-template-columns: 9em 1fr;
+    gap: 4px 16px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--hairline);
+    color: var(--ink-muted);
+  }
+  .confirm-list strong {
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .notes {
+    margin-top: clamp(48px, 6vw, 88px);
+    row-gap: 32px;
+  }
+  .note {
+    grid-column: span 4;
+    padding-top: 16px;
+    border-top: 1px solid var(--gold);
+    display: grid;
+    gap: 8px;
+    align-content: start;
+  }
+  .closing-inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px 40px;
+    padding: 40px 0 8px;
+    border-top: 1px solid var(--hairline);
+  }
+  .closing .h3 {
+    color: var(--ever);
+  }
+  @media (max-width: 899px) {
+    .hero-text,
+    .hero-art,
+    .pkg-head,
+    .deliverables,
+    .deck-col,
+    .invite-col,
+    .confirm-text,
+    .confirm-list,
+    .note {
+      grid-column: 1 / -1;
+    }
+    .hero-art {
+      max-width: 340px;
+      margin-top: 32px;
+    }
+    .deliverables,
+    .confirm-list {
+      margin-top: 28px;
+    }
+    .confirm-list li {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

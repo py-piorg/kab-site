@@ -1,0 +1,145 @@
+---
+/** Conceptual diagram of the study. No results, no numbers: only the design. */
+---
+<figure class="study" aria-labelledby="study-cap">
+  <ol class="flow">
+    <li class="node">
+      <span class="fig-label">A</span>
+      <p class="n-title">Retinal photographs</p>
+      <p class="n-text">Public datasets in which eye specialists have labeled each image.</p>
+      <svg class="eyes" viewBox="0 0 120 34" aria-hidden="true">
+        {[0, 1, 2, 3, 4].map((i) => (
+          <g transform={`translate(${12 + i * 24} 17)`}>
+            <circle r="10" class="o" /><circle r="2.6" cx="4" cy="-1" class="o" />
+            <path d="M-6 3 q4 -5 8 -2 t6 -4" class="o" />
+          </g>
+        ))}
+      </svg>
+    </li>
+    <li class="node">
+      <span class="fig-label">B</span>
+      <p class="n-title">A shrinking label budget</p>
+      <p class="n-text">Train on smaller and smaller labeled subsets, from plenty down to very few.</p>
+      <svg class="bars" viewBox="0 0 120 40" aria-hidden="true">
+        <rect x="0" y="2" width="112" height="7" class="o" /><rect x="0" y="16" width="56" height="7" class="o" /><rect x="0" y="30" width="14" height="7" class="c" />
+      </svg>
+    </li>
+    <li class="node split">
+      <span class="fig-label">C</span>
+      <p class="n-title">Two starting points, same training</p>
+      <div class="pair">
+        <p><strong>RETFound</strong><br />pretrained on retinal images</p>
+        <p><strong>Generic vision transformer</strong><br />pretrained on everyday photographs</p>
+      </div>
+    </li>
+    <li class="node">
+      <span class="fig-label">D</span>
+      <p class="n-title">What I compare</p>
+      <ul class="measures">
+        <li>Label efficiency</li>
+        <li>Transfer to rare diseases</li>
+        <li>Calibration</li>
+      </ul>
+    </li>
+  </ol>
+  <figcaption id="study-cap"><span class="fig-label">Fig. 07&ensp; Study design</span> A conceptual sketch of the comparison. It shows the plan, not results.</figcaption>
+</figure>
+
+<style>
+  .study {
+    margin: 0;
+    background: var(--parchment);
+    border: 1px solid var(--hairline);
+    border-radius: 4px;
+    padding: clamp(18px, 3vw, 32px);
+  }
+  .flow {
+    list-style: none;
+    display: grid;
+    grid-template-columns: 1fr 1fr 1.3fr 1fr;
+    gap: 36px;
+  }
+  .node {
+    position: relative;
+    display: grid;
+    gap: 8px;
+    align-content: start;
+    padding: 16px;
+    background: var(--paper);
+    border: 1px solid var(--rule-strong);
+    border-radius: 6px;
+  }
+  .node + .node::before {
+    content: '→';
+    position: absolute;
+    left: -28px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--ink-muted);
+    font-size: 1.1rem;
+  }
+  .n-title {
+    font-family: var(--serif);
+    font-size: 1.1875rem;
+    line-height: 1.25;
+  }
+  .n-text,
+  .pair p,
+  .measures {
+    font-size: 0.9375rem;
+    color: var(--ink-muted);
+    line-height: 1.45;
+  }
+  .pair {
+    display: grid;
+    gap: 10px;
+  }
+  .pair p {
+    padding-left: 10px;
+    border-left: 2px solid var(--cornflower);
+  }
+  .pair p:first-child {
+    border-left-color: var(--clay);
+  }
+  .pair strong {
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .measures {
+    padding-left: 1.1em;
+  }
+  svg {
+    width: 100%;
+    max-width: 140px;
+    margin-top: 6px;
+  }
+  svg .o {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+  }
+  svg .c {
+    fill: var(--clay);
+  }
+  figcaption {
+    margin-top: 16px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 14px;
+    font-size: 0.875rem;
+    color: var(--ink-muted);
+  }
+  @media (max-width: 899px) {
+    .flow {
+      grid-template-columns: 1fr;
+      gap: 34px;
+    }
+    .node + .node::before {
+      content: '↓';
+      left: 50%;
+      top: -28px;
+      transform: translateX(-50%);
+    }
+  }
+</style>

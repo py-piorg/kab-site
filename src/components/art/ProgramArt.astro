@@ -1,0 +1,46 @@
+---
+/** A folded Christmas program with a fine olive branch, one clay ribbon and gold ink dots. */
+interface Props { title?: string; decorative?: boolean; class?: string }
+const { title = 'Drawing of a folded service program with an olive branch, a clay ribbon and small gold dots', decorative = false, class: cls } = Astro.props;
+const leaves: [number, number, number][] = [
+  [262, 214, -62], [272, 196, 52], [278, 178, -70], [292, 162, 40], [296, 144, -80], [312, 130, 30], [318, 114, -96], [330, 104, 8],
+];
+const leaf = ([x, y, r]: [number, number, number]) => `<path transform="translate(${x} ${y}) rotate(${r})" d="M0 0 Q9 -4.6 20 0 Q9 4.6 0 0Z"/>`;
+---
+<svg class:list={['ink-art', cls]} viewBox="0 0 420 360" role={decorative ? undefined : 'img'} aria-hidden={decorative ? 'true' : undefined} aria-label={decorative ? undefined : title}>
+  <!-- ground shadow line -->
+  <path class="mute" d="M30 326 Q210 342 392 322" />
+  <!-- left (inside) panel -->
+  <path class="i-p" d="M206 46 L48 74 L52 304 L206 324 Z" />
+  <!-- order of service: typeset lines -->
+  <g class="fine">
+    <path d="M78 104 L150 92" />
+    <path d="M78 130 L176 114" /><path d="M78 146 L160 132" />
+    <path d="M78 176 L180 162" /><path d="M78 192 L150 180" />
+    <path d="M78 222 L182 210" /><path d="M78 238 L166 228" />
+    <path d="M78 268 L130 262" />
+  </g>
+  <g class="hl"><circle cx="70" cy="130" r="1.8"/><circle cx="70" cy="176" r="1.8"/><circle cx="70" cy="222" r="1.8"/></g>
+  <!-- right (cover) panel -->
+  <path class="i-f" d="M206 46 L374 78 L370 300 L206 324 Z" />
+  <path class="sketch" d="M207 48 L376 81 L371 302" />
+  <!-- fold -->
+  <path class="i" d="M206 46 L206 324" />
+  <!-- cover rule and title lines -->
+  <path class="fine" d="M232 262 L344 248" />
+  <path class="i" stroke-width="2" d="M234 280 L318 270" />
+  <path class="fine" d="M234 294 L290 288" />
+  <!-- olive branch -->
+  <path class="i" d="M246 236 C 268 196, 292 150, 340 98" />
+  <g class="i-f" set:html={leaves.map(leaf).join('')}></g>
+  <g class="i-f"><ellipse cx="286" cy="184" rx="4" ry="5.4" transform="rotate(-30 286 184)"/><ellipse cx="306" cy="148" rx="3.6" ry="5" transform="rotate(-30 306 148)"/></g>
+  <!-- ribbon bookmark -->
+  <path class="clay" d="M214 44 L226 44 L228 334 L221 326 L214 336 Z" />
+  <!-- gold ink dots -->
+  <g class="gold">
+    <circle cx="352" cy="62" r="2.2"/><circle cx="368" cy="48" r="1.5"/><circle cx="384" cy="66" r="1.8"/><circle cx="340" cy="40" r="1.3"/>
+    <circle cx="396" cy="44" r="1.2"/><circle cx="360" cy="30" r="1.6"/><circle cx="326" cy="58" r="1.1"/>
+  </g>
+  <!-- construction -->
+  <path class="dash" d="M206 20 L206 40" /><path class="dash" d="M206 330 L206 350" />
+</svg>

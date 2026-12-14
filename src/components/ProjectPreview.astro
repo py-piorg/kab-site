@@ -1,0 +1,165 @@
+---
+import { Picture } from 'astro:assets';
+import type { Project } from '../content/projects';
+import ProjectArt from './art/ProjectArt.astro';
+
+interface Props {
+  project: Project;
+  variant?: 'feature' | 'compact' | 'row';
+  figLabel?: string;
+  headingLevel?: 'h2' | 'h3';
+  eager?: boolean;
+}
+const { project: p, variant = 'compact', figLabel, headingLevel = 'h3', eager = false } = Astro.props;
+const H = headingLevel;
+const href = p.externalPage ?? `/work/${p.slug}`;
+const state = p.status === 'Live' ? 'live' : p.status === 'In progress' ? 'progress' : 'done';
+const linkLabel = p.externalPage ? 'Read about the study' : 'Read the case study';
+const artCaption: Record<string, string> = {
+  frc: 'Sketch of a drivetrain wiring loop. A drawing, not the team’s robot.',
+  leaf: 'Concept sketch, not a photograph.',
+  study: 'Study design, sketched. See the full diagram on the research page.',
+  triple: 'Sixteen pages, sketched. Portal screens are not shown.',
+};
+---
+<article class:list={['preview', `preview--${variant}`]}>
+  <figure class="media">
+    <a href={href} tabindex="-1" aria-hidden="true" class="media-link">
+      {
+        p.image ? (
+          <Picture
+            src={p.image.src}
+            alt=""
+            formats={['avif', 'webp']}
+            fallbackFormat="jpg"
+            widths={variant === 'feature' ? [600, 900, 1200, 1440] : [480, 720, 960]}
+            sizes={variant === 'feature' ? '(min-width: 1280px) 840px, (min-width: 768px) 64vw, 100vw' : '(min-width: 1280px) 600px, (min-width: 768px) 48vw, 100vw'}
+            loading={eager ? 'eager' : 'lazy'}
+            decoding="async"
+          />
+        ) : (
+          <div class="art-mount"><ProjectArt kind={p.art ?? 'triple'} /></div>
+        )
+      }
+    </a>
+    <figcaption>
+      {figLabel && <span class="fig-label">{figLabel}</span>}
+      <span>{p.image ? p.image.caption : artCaption[p.art ?? 'triple']}</span>
+    </figcaption>
+  </figure>
+  <div class="text">
+    <p class="meta">
+      <span class="status" data-state={state}>{p.status}</span>
+      {p.year && <span class="fig-label">{p.year}</span>}
+    </p>
+    <H class="title"><a href={href}>{p.title}</a></H>
+    <p class="story">{variant === 'feature' ? p.story ?? p.summary : p.story ?? p.summary}</p>
+    <p class="role"><span class="muted">My part:</span> {p.role}</p>
+    <a class="link-arrow" href={href}>{linkLabel}<span class="visually-hidden">: {p.title}</span> <span class="arrow" aria-hidden="true">→</span></a>
+  </div>
+</article>
+
+<style>
+  .preview {
+    display: grid;
+    gap: 20px;
+  }
+  .preview--feature {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--gutter);
+    align-items: start;
+  }
+  .preview--feature .media {
+    grid-column: 1 / span 8;
+  }
+  .preview--feature .text {
+    grid-column: 9 / -1;
+    padding-top: 8px;
+  }
+  .media {
+    margin: 0;
+  }
+  .media-link {
+    display: block;
+    background: var(--parchment);
+    padding: clamp(10px, 1.8vw, 20px);
+    border: 1px solid var(--hairline);
+    border-radius: 4px;
+    transition: border-color var(--t-fast) var(--ease);
+  }
+  .preview--feature .media-link :global(img) {
+    aspect-ratio: auto;
+  }
+  .media-link:hover {
+    border-color: var(--rule-strong);
+  }
+  .media-link :global(img) {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    object-position: top center;
+    border: 1px solid #c9c5b9;
+    border-radius: 2px;
+  }
+  .art-mount {
+    aspect-ratio: 16 / 10;
+    display: grid;
+    place-items: center;
+    padding: 4% 10%;
+  }
+  .art-mount :global(svg) {
+    max-height: 100%;
+  }
+  figcaption {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 12px;
+    margin-top: 10px;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    color: var(--ink-muted);
+  }
+  .text {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+  }
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 16px;
+    align-items: baseline;
+  }
+  .title {
+    font-size: var(--step-h3);
+    line-height: 1.12;
+    letter-spacing: -0.022em;
+  }
+  .preview--compact .title {
+    font-size: clamp(1.5rem, 1.25rem + 0.8vw, 2rem);
+  }
+  .title a {
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .title a:hover {
+    color: var(--clay-deep);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+  }
+  .story {
+    color: var(--ink);
+  }
+  .preview--compact .story {
+    color: var(--ink-muted);
+  }
+  .role {
+    font-size: var(--step-small);
+  }
+  @media (max-width: 899px) {
+    .preview--feature .media,
+    .preview--feature .text {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

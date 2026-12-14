@@ -1,0 +1,130 @@
+---
+import PageShell from '../layouts/PageShell.astro';
+import StudyDesign from '../components/StudyDesign.astro';
+---
+<PageShell
+  title="Research: the limits of a retinal foundation model"
+  description="An independent study, in progress, comparing RETFound with a generic vision transformer when only a few retinal photographs have expert labels."
+  og="research"
+>
+  <article>
+    <header class="container head">
+      <p class="kicker">Independent research · in progress</p>
+      <h1 class="display">The limits of a retinal foundation model</h1>
+      <p class="lead">
+        A photograph of the back of the eye can show signs of disease. Teaching a computer to read those photographs usually needs
+        thousands of images that a specialist has labeled one at a time. I’m studying what happens when only a few images have labels.
+      </p>
+    </header>
+
+    <div class="container"><StudyDesign /></div>
+
+    <div class="container body">
+      <div class="prose">
+        <h2 class="h3">The question</h2>
+        <p>
+          Expert labels are slow and expensive. For rare diseases there may only be a handful of labeled examples anywhere.
+          Foundation models are meant to help with this: a model that has already learned from a very large number of unlabeled
+          retinal images should need far fewer labels to learn a new task.
+        </p>
+        <p>
+          RETFound is one of those models, trained specifically on retinal images. I want to know where that specialization really
+          pays off, and where a general-purpose vision model, pretrained on everyday photographs, does just as well.
+        </p>
+
+        <h2 class="h3">What I’m comparing</h2>
+        <p>
+          Both models get the same training data, the same labeled subsets and the same fine-tuning. Then I look at three things.
+        </p>
+        <ul class="qs">
+          <li><strong>Label efficiency.</strong> As the labeled set shrinks, which model holds up better?</li>
+          <li><strong>Rare-disease transfer.</strong> Does pretraining on retinas help most on conditions with very few examples?</li>
+          <li><strong>Calibration.</strong> When a model says it is 90% sure, is it right about 90% of the time? A confident wrong answer is worse than an honest uncertain one.</li>
+        </ul>
+
+        <h2 class="h3">Where it stands</h2>
+        <p>
+          This is independent research and it is still in progress. There are no published results, it has not been peer reviewed, and
+          nothing here is a medical tool or medical advice. When I have results I trust, I’ll write them up here, including the ones that
+          don’t favor the foundation model.
+        </p>
+        <p>
+          One direction I’d like to explore next: instead of looking at a whole retinal image at once, teaching a model to pick the
+          single most informative close-up from a larger image.
+        </p>
+
+        <details class="tech">
+          <summary>Technical details</summary>
+          <div class="tech-body">
+            <p>
+              <strong>Models.</strong> RETFound (Zhou et al., <em>Nature</em>, 2023), a vision transformer pretrained on retinal images
+              with masked autoencoding, against a general-purpose vision transformer pretrained on natural images. Both are fine-tuned
+              with the same protocol.
+            </p>
+            <p>
+              <strong>Label budgets.</strong> Labeled subsets of decreasing size, drawn with fixed random seeds and repeated, so a
+              difference between models isn’t just a lucky split.
+            </p>
+            <p>
+              <strong>Planned measures.</strong> Area under the ROC curve across label budgets, performance on low-prevalence
+              classes, and expected calibration error with reliability diagrams.
+            </p>
+            <p class="muted">Design only. No values are reported on this page.</p>
+          </div>
+        </details>
+
+        <p class="contact-line">
+          Working on something related, or have a question about the study?{' '}
+          <a href="/contact?type=general">Get in touch</a>.
+        </p>
+      </div>
+    </div>
+  </article>
+</PageShell>
+
+<style>
+  .head {
+    padding-block: clamp(40px, 6vw, 88px) clamp(32px, 4vw, 56px);
+    display: grid;
+    gap: 20px;
+  }
+  .head > * {
+    max-width: 920px;
+  }
+  .head .display {
+    font-size: clamp(2.5rem, 1.5rem + 3.6vw, 5rem);
+  }
+  .body {
+    padding-block: clamp(48px, 6vw, 96px);
+  }
+  .prose {
+    margin-inline: auto;
+  }
+  .qs {
+    padding-left: 1.1em;
+    display: grid;
+    gap: 10px;
+  }
+  .tech {
+    margin-top: 2.4em !important;
+    border-top: 1px solid var(--ink);
+    border-bottom: 1px solid var(--hairline);
+  }
+  .tech summary {
+    min-height: 56px;
+    display: flex;
+    align-items: center;
+    font-family: var(--serif);
+    font-size: 1.375rem;
+    cursor: pointer;
+  }
+  .tech-body {
+    display: grid;
+    gap: 12px;
+    padding-bottom: 20px;
+    font-size: 1rem;
+  }
+  .contact-line {
+    margin-top: 2em !important;
+  }
+</style>

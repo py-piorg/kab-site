@@ -1,0 +1,41 @@
+---
+/** A rangefinder-style camera, drawn front on with its construction lines. */
+interface Props { class?: string }
+const { class: cls } = Astro.props;
+---
+<svg class:list={['ink-art', cls]} viewBox="0 0 440 320" role="img" aria-label="Ink drawing of a camera seen from the front, with a pale blue lens and construction lines through its center">
+  <path class="center" d="M20 190 L420 190" />
+  <path class="center" d="M196 40 L196 300" />
+  <!-- top plate -->
+  <path class="i-f" d="M70 96 L118 96 L128 78 L178 78 L188 96 L360 96 Q372 96 372 108 L372 116 L58 116 L58 108 Q58 96 70 96 Z" />
+  <rect class="i-f" x="296" y="82" width="34" height="14" rx="3" />
+  <rect class="i-p" x="252" y="86" width="22" height="10" rx="2" />
+  <!-- body -->
+  <rect class="i-f" x="58" y="112" width="314" height="148" rx="12" />
+  <path class="sketch" d="M60 114 L372 113 L371 260" />
+  <path class="fine" d="M58 142 L130 142 M262 142 L372 142" />
+  <path class="fine" d="M58 236 L118 236 M274 236 L372 236" />
+  <!-- viewfinder windows -->
+  <rect class="i-p" x="296" y="122" width="46" height="26" rx="3" />
+  <rect class="i-p" x="76" y="122" width="26" height="14" rx="2" />
+  <!-- lens barrel -->
+  <circle class="i-f" cx="196" cy="190" r="76" />
+  <circle class="fine" cx="196" cy="190" r="68" />
+  <g class="fine">
+    {Array.from({ length: 24 }, (_, i) => {
+      const a = (i * 15 * Math.PI) / 180;
+      const r1 = i % 3 === 0 ? 62 : 65;
+      return <path d={`M${196 + r1 * Math.cos(a)} ${190 + r1 * Math.sin(a)} L${196 + 68 * Math.cos(a)} ${190 + 68 * Math.sin(a)}`} />;
+    })}
+  </g>
+  <circle class="i-f" cx="196" cy="190" r="52" />
+  <circle class="blue" cx="196" cy="190" r="40" />
+  <circle class="i" cx="196" cy="190" r="40" />
+  <path class="fine" d="M174 168 Q 184 160, 196 160" />
+  <circle class="fine" cx="196" cy="190" r="22" />
+  <!-- strap lugs -->
+  <path class="i" d="M58 128 L48 128 L48 146 L58 146" /><path class="i" d="M372 128 L382 128 L382 146 L372 146" />
+  <!-- dimension arc -->
+  <path class="mute" d="M290 262 A 118 118 0 0 1 196 308" />
+  <circle class="dot" cx="196" cy="190" r="1.8" />
+</svg>

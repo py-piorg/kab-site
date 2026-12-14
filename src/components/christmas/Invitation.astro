@@ -1,0 +1,325 @@
+---
+/**
+ * An 18-second invitation preview, built from CSS and SVG timing.
+ * Static poster first. Play, pause and replay. No sound, no autoplay.
+ * `render` mode autoplays without controls; it exists only for exporting the MP4.
+ */
+interface Props {
+  render?: boolean;
+  video?: { src: string; poster: string } | null;
+}
+const { render = false, video = null } = Astro.props;
+const leaves: [number, number, number][] = [
+  [30, 108, -50], [44, 98, 40], [62, 86, -62], [78, 77, 30], [96, 66, -74], [114, 57, 20], [132, 48, -86], [150, 41, 6],
+];
+---
+<div class:list={['invite', { 'is-render': render }]} data-invite data-autoplay={render ? 'true' : undefined}>
+  <div class="canvas" aria-hidden="true">
+    <svg class="branch" viewBox="0 0 180 130">
+      <path class="stem" pathLength="1" d="M8 122 C 50 98, 100 66, 172 30" />
+      {leaves.map(([x, y, r], k) => <path class="leaf" style={`--k:${k}`} transform={`translate(${x} ${y}) rotate(${r})`} d="M0 0 Q10 -5 22 0 Q10 5 0 0Z" />)}
+    </svg>
+    <span class="ribbon"></span>
+    <div class="dots"><i></i><i></i><i></i><i></i><i></i></div>
+    <p class="line l1">You’re invited</p>
+    <p class="line l2">A Candlelight<br />Service</p>
+    <span class="rule"></span>
+    <p class="line l3">Christmas Eve · 7 pm</p>
+    <p class="line l4">Elm Street Chapel</p>
+    <p class="line l5">Bring a friend. Everyone is welcome.</p>
+    <p class="tag">Sample invitation · fictional event</p>
+  </div>
+  {
+    !render && (
+      <div class="inv-controls js-only">
+        <button type="button" class="ctl" data-play>Play preview</button>
+        <button type="button" class="ctl" data-replay hidden>Replay</button>
+        <span class="time muted" data-time aria-live="off">0:18</span>
+      </div>
+    )
+  }
+  {
+    !render && (
+      <details class="text-version">
+        <summary>Text version of the invitation</summary>
+        <p>
+          You’re invited. A Candlelight Service. Christmas Eve at 7 pm, Elm Street Chapel. Bring a friend. Everyone is welcome.
+        </p>
+        <p class="muted">
+          Silent, 18 seconds: an olive branch draws itself in, the title appears with a thin gold rule, a clay ribbon falls, and the
+          date and place follow. The event and chapel are fictional.
+        </p>
+        {video && (
+          <p>
+            <a href={video.src} download>Download the sample as a small MP4</a> <span class="muted">(silent, about 18 seconds)</span>
+          </p>
+        )}
+      </details>
+    )
+  }
+</div>
+
+<style>
+  .invite {
+    --ever: #24453a;
+    --gold: #a8873e;
+    --ivory: #fbf8f0;
+    --dur: 18s;
+    max-width: 440px;
+  }
+  .canvas {
+    position: relative;
+    aspect-ratio: 4 / 5;
+    background: var(--ivory);
+    border: 1px solid var(--rule-strong);
+    border-radius: 6px;
+    overflow: hidden;
+    container-type: inline-size;
+    color: var(--ever);
+  }
+  .is-render .canvas {
+    border: 0;
+    border-radius: 0;
+  }
+  .branch {
+    position: absolute;
+    left: 8%;
+    top: 7%;
+    width: 52%;
+  }
+  .stem {
+    fill: none;
+    stroke: var(--ever);
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+  }
+  .leaf {
+    fill: var(--ivory);
+    stroke: var(--ever);
+    stroke-width: 1.2;
+  }
+  .ribbon {
+    position: absolute;
+    right: 16%;
+    top: 0;
+    width: 4.2cqi;
+    height: 44%;
+    background: var(--clay);
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 92%, 0 100%);
+    transform-origin: top;
+  }
+  .dots {
+    position: absolute;
+    right: 7%;
+    top: 8%;
+    width: 18cqi;
+    height: 16cqi;
+  }
+  .dots i {
+    position: absolute;
+    width: 1.3cqi;
+    height: 1.3cqi;
+    border-radius: 50%;
+    background: var(--gold);
+  }
+  .dots i:nth-child(1) { left: 0; top: 30%; }
+  .dots i:nth-child(2) { left: 30%; top: 0; }
+  .dots i:nth-child(3) { left: 62%; top: 44%; width: 1cqi; height: 1cqi; }
+  .dots i:nth-child(4) { left: 86%; top: 12%; }
+  .dots i:nth-child(5) { left: 40%; top: 78%; width: 0.9cqi; height: 0.9cqi; }
+  .line {
+    position: absolute;
+    left: 10%;
+    right: 10%;
+    margin: 0;
+  }
+  .l1 {
+    top: 40%;
+    font-family: var(--sans);
+    font-size: 4.2cqi;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #5d6f64;
+  }
+  .l2 {
+    top: 46%;
+    font-family: var(--serif);
+    font-size: 11.5cqi;
+    line-height: 1.02;
+    letter-spacing: -0.03em;
+    font-weight: 440;
+  }
+  .rule {
+    position: absolute;
+    left: 10%;
+    top: 72%;
+    width: 24cqi;
+    height: max(1px, 0.4cqi);
+    background: var(--gold);
+    transform-origin: left;
+  }
+  .l3 {
+    top: 75%;
+    font-family: var(--sans);
+    font-size: 5.4cqi;
+    font-weight: 500;
+  }
+  .l4 {
+    top: 82%;
+    font-family: var(--serif);
+    font-size: 5.2cqi;
+    font-style: italic;
+  }
+  .l5 {
+    top: 90%;
+    font-size: 3.6cqi;
+    color: #3d5a4f;
+  }
+  .tag {
+    position: absolute;
+    left: 10%;
+    top: 3.2%;
+    margin: 0;
+    font-family: var(--mono);
+    font-size: 2.7cqi;
+    color: var(--clay-deep);
+  }
+
+  /* Playing: each element enters on its own schedule within 18s. */
+  .is-playing .stem { animation: draw 2.6s var(--ease) 0.2s both; }
+  .is-playing .leaf { animation: fade 0.6s ease calc(0.9s + var(--k) * 0.22s) both; }
+  .is-playing .dots i { animation: fade 0.8s ease both; }
+  .is-playing .dots i:nth-child(1) { animation-delay: 2.2s; }
+  .is-playing .dots i:nth-child(2) { animation-delay: 2.5s; }
+  .is-playing .dots i:nth-child(3) { animation-delay: 2.8s; }
+  .is-playing .dots i:nth-child(4) { animation-delay: 3.1s; }
+  .is-playing .dots i:nth-child(5) { animation-delay: 3.4s; }
+  .is-playing .l1 { animation: rise 1s var(--ease) 3s both; }
+  .is-playing .l2 { animation: rise 1.3s var(--ease) 5s both; }
+  .is-playing .rule { animation: grow 1.2s var(--ease) 7s both; }
+  .is-playing .ribbon { animation: drop 1.4s var(--ease) 9s both; }
+  .is-playing .l3 { animation: rise 1s var(--ease) 10.6s both; }
+  .is-playing .l4 { animation: rise 1s var(--ease) 12s both; }
+  .is-playing .l5 { animation: rise 1s var(--ease) 14.4s both; }
+  .is-playing .tag { animation: fade 1s ease 0s both; }
+  .is-playing .canvas { animation: hold var(--dur) linear both; }
+  .is-paused * ,
+  .is-paused .canvas {
+    animation-play-state: paused !important;
+  }
+  @keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+  @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes rise { from { opacity: 0; transform: translateY(2.2cqi); } to { opacity: 1; transform: none; } }
+  @keyframes grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+  @keyframes drop { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+  @keyframes hold { from { outline-color: transparent; } to { outline-color: transparent; } }
+
+  .inv-controls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 12px;
+  }
+  .ctl {
+    min-height: 44px;
+    padding: 0 14px;
+    border: 1px solid var(--rule-strong);
+    border-radius: var(--radius);
+    background: var(--paper);
+    font-size: var(--step-small);
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .ctl:hover {
+    border-color: var(--ink);
+    background: var(--parchment);
+  }
+  .time {
+    margin-left: auto;
+    font-family: var(--mono);
+    font-size: var(--step-fig);
+    font-variant-numeric: tabular-nums;
+  }
+  .text-version {
+    margin-top: 14px;
+    font-size: var(--step-small);
+  }
+  .text-version summary {
+    cursor: pointer;
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    font-weight: 500;
+  }
+  .text-version p {
+    margin-top: 8px;
+  }
+</style>
+
+<script>
+  const TOTAL = 18;
+  document.querySelectorAll<HTMLElement>('[data-invite]').forEach((root) => {
+    const canvas = root.querySelector<HTMLElement>('.canvas')!;
+    const play = root.querySelector<HTMLButtonElement>('[data-play]');
+    const replay = root.querySelector<HTMLButtonElement>('[data-replay]');
+    const time = root.querySelector<HTMLElement>('[data-time]');
+    let started = 0;
+    let elapsedBefore = 0;
+    let timer = 0;
+    const tick = () => {
+      const elapsed = elapsedBefore + (performance.now() - started) / 1000;
+      const left = Math.max(0, TOTAL - elapsed);
+      if (time) time.textContent = `0:${String(Math.ceil(left)).padStart(2, '0')}`;
+      if (left <= 0) return finish();
+      timer = requestAnimationFrame(tick);
+    };
+    const finish = () => {
+      cancelAnimationFrame(timer);
+      root.classList.remove('is-paused');
+      if (play) {
+        play.textContent = 'Play preview';
+        play.hidden = true;
+      }
+      if (replay) replay.hidden = false;
+      elapsedBefore = 0;
+      root.dataset.state = 'ended';
+    };
+    const start = () => {
+      root.classList.remove('is-playing', 'is-paused');
+      void canvas.offsetWidth; // restart CSS animations
+      root.classList.add('is-playing');
+      elapsedBefore = 0;
+      started = performance.now();
+      root.dataset.state = 'playing';
+      if (play) {
+        play.hidden = false;
+        play.textContent = 'Pause';
+      }
+      if (replay) replay.hidden = true;
+      cancelAnimationFrame(timer);
+      timer = requestAnimationFrame(tick);
+    };
+    play?.addEventListener('click', () => {
+      const state = root.dataset.state;
+      if (!state || state === 'ended') return start();
+      if (state === 'playing') {
+        root.classList.add('is-paused');
+        elapsedBefore += (performance.now() - started) / 1000;
+        cancelAnimationFrame(timer);
+        root.dataset.state = 'paused';
+        play.textContent = 'Resume';
+      } else if (state === 'paused') {
+        root.classList.remove('is-paused');
+        started = performance.now();
+        root.dataset.state = 'playing';
+        play.textContent = 'Pause';
+        timer = requestAnimationFrame(tick);
+      }
+    });
+    replay?.addEventListener('click', start);
+    if (root.dataset.autoplay) start();
+  });
+</script>

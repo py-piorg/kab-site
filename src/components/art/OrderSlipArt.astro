@@ -1,0 +1,49 @@
+---
+/** A folded order slip turning into a clean phone layout. */
+interface Props { title?: string; class?: string }
+const { title = 'Drawing of a folded paper order slip whose lines are carried across by dashed construction lines into a simple phone screen layout', class: cls } = Astro.props;
+---
+<svg class:list={['ink-art', cls]} viewBox="0 0 520 380" role="img" aria-label={title}>
+  <!-- slip -->
+  <g transform="rotate(-7 130 200)">
+    <path class="i-f" d="M52 78 L206 78 L206 300 L196 310 L186 300 L176 310 L166 300 L156 310 L146 300 L136 310 L126 300 L116 310 L106 300 L96 310 L86 300 L76 310 L66 300 L56 310 L52 304 Z" />
+    <path class="dash" d="M52 168 L206 168" />
+    <path class="i-p" d="M52 168 L206 168 L214 150 L60 150 Z" opacity="0.9" />
+    <g class="fine">
+      <path d="M70 104 L150 104" /><path d="M70 120 L120 120" />
+    </g>
+    <g class="i">
+      <path d="M70 190 c 6 -4, 10 4, 16 0 s 10 -4, 16 0 s 10 3, 20 -1" />
+      <path d="M70 214 c 8 -5, 14 3, 22 -1 s 12 -3, 20 1" />
+      <path d="M70 238 c 6 -3, 12 3, 18 0 s 9 -3, 16 1 s 10 2, 18 -2" />
+      <path d="M70 268 L188 268" />
+    </g>
+    <g class="hl"><circle cx="176" cy="190" r="2"/><circle cx="176" cy="214" r="2"/><circle cx="176" cy="238" r="2"/></g>
+  </g>
+  <!-- construction lines carrying the lines across -->
+  <g class="dash">
+    <path d="M196 170 C 250 150, 290 150, 328 158" />
+    <path d="M200 196 C 260 190, 300 196, 330 204" />
+    <path d="M204 224 C 262 232, 300 238, 330 244" />
+  </g>
+  <path class="i" d="M300 286 l 12 6 l -12 6" />
+  <path class="mute" d="M228 292 L310 292" />
+  <!-- phone -->
+  <rect class="i-f" x="330" y="56" width="148" height="290" rx="22" />
+  <rect class="sketch" x="332" y="58" width="148" height="290" rx="22" transform="rotate(0.8 404 200)" />
+  <path class="fine" d="M386 72 L422 72" />
+  <g class="fine">
+    <path d="M348 104 L420 104" /><path d="M348 120 L398 120" />
+  </g>
+  <g>
+    <rect class="i-p" x="346" y="142" width="116" height="40" rx="6" />
+    <rect class="i-p" x="346" y="190" width="116" height="40" rx="6" />
+    <rect class="i-p" x="346" y="238" width="116" height="40" rx="6" />
+    <g class="fine"><path d="M358 158 L410 158" /><path d="M358 206 L420 206" /><path d="M358 254 L404 254" /></g>
+    <g class="fine"><path d="M358 168 L386 168" /><path d="M358 216 L380 216" /><path d="M358 264 L390 264" /></g>
+    <g class="i"><circle cx="446" cy="162" r="7"/><circle cx="446" cy="210" r="7"/><circle cx="446" cy="258" r="7"/></g>
+  </g>
+  <rect class="clay" x="346" y="294" width="116" height="34" rx="6" />
+  <path d="M384 311 L424 311" stroke="#fbfaf6" stroke-width="1.6" />
+  <path class="center" d="M404 30 L404 52" /><path class="center" d="M404 350 L404 372" />
+</svg>

@@ -1,0 +1,68 @@
+---
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { site } from '../config/site';
+import { isSeasonActive, seasonEndMs } from '../lib/season';
+
+interface Props {
+  title: string;
+  description?: string;
+  /** Share image path in /public/og, without extension. */
+  og?: string;
+  noindex?: boolean;
+  /** Extra class on <main>. */
+  mainClass?: string;
+}
+
+const { title, description = site.description, og = 'home', noindex = false, mainClass } = Astro.props;
+const fullTitle = title === site.name ? `${site.name}` : `${title} · ${site.name}`;
+const canonical = new URL(Astro.url.pathname.replace(/\/$/, '') || '/', Astro.site).href;
+const ogImage = new URL(`/og/${og}.png`, Astro.site).href;
+// Netlify sets CONTEXT=production only for the production deploy. Everything else stays out of search.
+const isProductionBuild = process.env.CONTEXT === 'production';
+const robots = noindex || !isProductionBuild ? 'noindex, nofollow' : 'index, follow';
+const seasonOver = !isSeasonActive();
+const endMs = seasonEndMs();
+---
+<!doctype html>
+<html lang="en" class={seasonOver ? 'season-over' : undefined}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light only" />
+    <meta name="theme-color" content="#faf9f5" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="robots" content={robots} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <link rel="preload" href="/fonts/source-serif-4-opsz.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/inter-wght.woff2" as="font" type="font/woff2" crossorigin />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script is:inline define:vars={{ endMs }}>
+      document.documentElement.classList.add('js');
+      if (!endMs || Date.now() >= endMs) document.documentElement.classList.add('season-over');
+    </script>
+    <slot name="head" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <Header />
+    <main id="main" tabindex="-1" class={mainClass}>
+      <slot />
+    </main>
+    <Footer />
+  </body>
+</html>

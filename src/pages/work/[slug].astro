@@ -1,0 +1,184 @@
+---
+import type { GetStaticPaths } from 'astro';
+import PageShell from '../../layouts/PageShell.astro';
+import Figure from '../../components/Figure.astro';
+import ProjectArt from '../../components/art/ProjectArt.astro';
+import { caseStudies, type Project } from '../../content/projects';
+
+export const getStaticPaths = (() => caseStudies().map((p) => ({ params: { slug: p.slug }, props: { project: p } }))) satisfies GetStaticPaths;
+
+const { project: p } = Astro.props as { project: Project };
+const all = caseStudies();
+const idx = all.findIndex((x) => x.slug === p.slug);
+const next = all[(idx + 1) % all.length]!;
+const artCaption: Record<string, string> = {
+  frc: 'Sketch of how a CAN wiring loop runs around a drivetrain. A drawing to explain the idea, not the team’s robot.',
+  leaf: 'Concept sketch of the leaf collector, not a photograph.',
+  triple: 'Sixteen public pages, sketched. Staff portal screens are not shown.',
+  study: '',
+};
+---
+<PageShell title={p.shortTitle ?? p.title} description={p.summary} og="work">
+  <article>
+    <header class="container head">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="/work">← All work</a></nav>
+      <h1 class="display">{p.title}</h1>
+      <p class="lead muted">{p.summary}</p>
+      <dl class="facts">
+        {p.year && <div><dt>Year</dt><dd>{p.year}</dd></div>}
+        <div><dt>My part</dt><dd>{p.role}</dd></div>
+        <div><dt>Status</dt><dd>{p.status}</dd></div>
+        {p.liveUrl && (
+          <div>
+            <dt>Live work</dt>
+            <dd><a href={p.liveUrl} rel="noopener">{p.liveUrl.replace(/^https:\/\//, '').replace(/\/$/, '')}</a></dd>
+          </div>
+        )}
+      </dl>
+      {p.liveNote && <p class="note muted">{p.liveNote}</p>}
+    </header>
+
+    <div class="container media">
+      {p.image ? (
+        <Figure shot={p.image} label="Fig. 1" eager sizes="(min-width: 1280px) 1100px, 100vw" />
+      ) : (
+        <figure class="art">
+          <div class="art-mount"><ProjectArt kind={p.art ?? 'triple'} /></div>
+          <figcaption><span class="fig-label">Fig. 1</span> {artCaption[p.art ?? 'triple']}</figcaption>
+        </figure>
+      )}
+    </div>
+
+    <div class="container body">
+      <div class="prose story">
+        {p.sections.map((s) => (
+          <section>
+            <h2 class="h4">{s.heading}</h2>
+            {s.paragraphs.map((t) => <p>{t}</p>)}
+          </section>
+        ))}
+        {p.extraImages?.map((img, i) => <Figure shot={img} label={`Fig. ${i + 2}`} sizes="(min-width: 900px) 700px, 100vw" />)}
+        {p.technical.length > 0 && (
+          <section class="tech">
+            <h2 class="fig-label tech-title">Technical notes</h2>
+            <ul>{p.technical.map((t) => <li>{t}</li>)}</ul>
+          </section>
+        )}
+      </div>
+    </div>
+
+    <footer class="container end">
+      <a class="btn" href={p.inquiry.href}>{p.inquiry.label}</a>
+      <div class="end-links">
+        <a class="link-arrow" href="/work">All work <span class="arrow" aria-hidden="true">→</span></a>
+        <a class="link-arrow" href={`/work/${next.slug}`}>Next: {next.shortTitle ?? next.title} <span class="arrow" aria-hidden="true">→</span></a>
+      </div>
+    </footer>
+  </article>
+</PageShell>
+
+<style>
+  .head {
+    padding-top: clamp(28px, 4vw, 56px);
+    display: grid;
+    gap: 20px;
+  }
+  .head > * {
+    max-width: 900px;
+  }
+  .crumbs a {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    color: var(--ink);
+    font-size: var(--step-small);
+  }
+  .head .display {
+    font-size: clamp(2.5rem, 1.6rem + 3.4vw, 4.75rem);
+  }
+  .facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 40px;
+    margin: 8px 0 0;
+    padding-top: 16px;
+    border-top: 1px solid var(--hairline);
+    max-width: none;
+  }
+  dt {
+    font-family: var(--mono);
+    font-size: var(--step-fig);
+    color: var(--ink-muted);
+  }
+  dd {
+    margin: 2px 0 0;
+  }
+  .note {
+    font-size: var(--step-small);
+  }
+  .media {
+    margin-top: clamp(32px, 5vw, 64px);
+  }
+  .art {
+    margin: 0;
+  }
+  .art-mount {
+    background: var(--parchment);
+    border: 1px solid var(--hairline);
+    border-radius: 4px;
+    padding: clamp(20px, 5vw, 64px) clamp(20px, 12vw, 200px);
+  }
+  .art figcaption {
+    margin-top: 10px;
+    font-size: 0.875rem;
+    color: var(--ink-muted);
+  }
+  .body {
+    padding-block: clamp(40px, 6vw, 88px);
+  }
+  .story {
+    margin-left: auto;
+    margin-right: clamp(0px, 8vw, 120px);
+  }
+  .story section + section {
+    margin-top: 2em;
+  }
+  .story section > p + p {
+    margin-top: 1em;
+  }
+  .story h2 {
+    margin-bottom: 0.5em;
+  }
+  .story :global(.figure) {
+    margin-block: 2.4em;
+  }
+  .tech {
+    margin-top: 2.6em !important;
+    padding-top: 18px;
+    border-top: 1px solid var(--hairline);
+  }
+  .tech ul {
+    padding-left: 1.1em;
+    color: var(--ink-muted);
+    font-size: 1rem;
+  }
+  .end {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding-block: 36px var(--section);
+    border-top: 1px solid var(--hairline);
+  }
+  .end-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 28px;
+  }
+  @media (max-width: 899px) {
+    .story {
+      margin: 0;
+    }
+  }
+</style>

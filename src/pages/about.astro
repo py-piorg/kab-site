@@ -1,0 +1,80 @@
+---
+import PageShell from '../layouts/PageShell.astro';
+import CameraArt from '../components/art/CameraArt.astro';
+import { site } from '../config/site';
+---
+<PageShell
+  title="About"
+  description="Kwabena Addai-Boateng is a student developer, robotics lead, independent researcher and photographer in East Hartford, Connecticut."
+  og="about"
+>
+  <section class="container section about" aria-labelledby="about-title">
+    <div class="grid">
+      <div class="text">
+        <h1 class="display" id="about-title">About</h1>
+        <div class="prose">
+          <p class="lead">
+            I’m Kwabena Addai-Boateng, a student in East Hartford, Connecticut. I like problems where you can see the thing working at
+            the end: a form that sends, a robot that drives, an image a computer reads correctly.
+          </p>
+          <p>
+            I’ve been building websites since 2022, starting with a fundraiser for a school in Ghana. Since then I’ve built sites for a
+            healthcare startup and a set of ministries, and I’m building one for a gas company in Ghana. In the summer of 2025 I had a computer science internship
+            with Growify Me.
+          </p>
+          <p>
+            On FRC Team 7153 Aetos Dios I lead programming and electrical work, which mostly means writing Java, keeping the wiring
+            honest and figuring out which of the two broke. I also volunteer as a calculus tutor, and I’m doing independent research on
+            how well AI models read retinal photographs when expert labels are scarce.
+          </p>
+          <p>
+            Away from a screen I take photographs and play piano at my church. Both have taught me the same thing as engineering: be
+            ready before people arrive.
+          </p>
+          <p>
+            If you have a project, I’d like to hear about it. <a href={`/contact`}>Start a project</a> or email{' '}
+            <a href={`mailto:${site.email}`}>{site.email}</a>.
+          </p>
+        </div>
+      </div>
+      <figure class="art">
+        <CameraArt />
+        <figcaption class="fig-label">Fig. 08&ensp; The other instrument</figcaption>
+      </figure>
+    </div>
+  </section>
+</PageShell>
+
+<style>
+  .about .grid {
+    row-gap: 48px;
+    align-items: start;
+  }
+  .text {
+    grid-column: 1 / span 7;
+    display: grid;
+    gap: 32px;
+  }
+  .text .display {
+    font-size: clamp(2.75rem, 1.8rem + 3vw, 4.75rem);
+  }
+  .art {
+    grid-column: 9 / -1;
+    margin: 96px 0 0;
+  }
+  .art figcaption {
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid var(--hairline);
+  }
+  @media (max-width: 899px) {
+    .text,
+    .art {
+      grid-column: 1 / -1;
+    }
+    .art {
+      margin: 0;
+      max-width: 380px;
+    }
+  }
+</style>

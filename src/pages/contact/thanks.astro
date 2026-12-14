@@ -1,0 +1,14 @@
+---
+import PageShell from '../../layouts/PageShell.astro';
+import { site } from '../../config/site';
+---
+<PageShell title="Inquiry submitted" noindex description="Your inquiry was submitted.">
+  <section class="container section">
+    <div class="prose">
+      <h1 class="h2">Your inquiry was submitted.</h1>
+      <p class="lead">Your date is still unconfirmed. Nothing is booked or agreed until we confirm it together by email.</p>
+      <p class="muted">If you don’t hear back, check your spam folder or write to <a href={`mailto:${site.email}`}>{site.email}</a>.</p>
+      <p><a class="link-arrow" href="/">Back to the homepage <span class="arrow" aria-hidden="true">→</span></a></p>
+    </div>
+  </section>
+</PageShell>

@@ -1,0 +1,504 @@
+---
+/**
+ * Inquiry form. Netlify Forms compatible (static HTML detection, honeypot).
+ * With JavaScript: query-string preselection, inline validation with an error summary,
+ * fetch submission, and an honest fallback (copy + email draft) when delivery fails.
+ * Without JavaScript: a normal POST to Netlify, which then shows /contact/thanks.
+ */
+import { projectTypes } from '../lib/inquiry';
+import { site } from '../config/site';
+import { isSeasonActive } from '../lib/season';
+const seasonal = isSeasonActive();
+---
+<div class="inquiry" data-inquiry data-email={site.email}>
+  <div class="error-summary" data-error-summary role="alert" aria-labelledby="err-title" tabindex="-1" hidden>
+    <h2 class="h4" id="err-title">Please check a few things</h2>
+    <ul data-error-list></ul>
+  </div>
+
+  <form
+    name="inquiry"
+    method="POST"
+    action="/contact/thanks"
+    data-netlify="true"
+    netlify-honeypot="bot-field"
+    novalidate
+    data-form
+  >
+    <input type="hidden" name="form-name" value="inquiry" />
+    <p class="visually-hidden" aria-hidden="true">
+      <label>Leave this empty: <input name="bot-field" tabindex="-1" autocomplete="off" /></label>
+    </p>
+
+    <p class="chosen js-only" data-chosen hidden></p>
+
+    <div class="field" data-field="type">
+      <label for="f-type">What is this about?</label>
+      <select id="f-type" name="type" required>
+        {projectTypes.map((t) => <option value={t.id} selected={t.id === 'general'}>{t.label}</option>)}
+      </select>
+    </div>
+
+    <div class="row two">
+      <div class="field" data-field="name">
+        <label for="f-name">Your name</label>
+        <input id="f-name" name="name" type="text" autocomplete="name" required maxlength="120" aria-describedby="e-name" />
+        <p class="error" id="e-name" data-error-for="name"></p>
+      </div>
+      <div class="field" data-field="email">
+        <label for="f-email">Email for my reply</label>
+        <input id="f-email" name="email" type="email" autocomplete="email" required maxlength="200" aria-describedby="e-email" spellcheck="false" />
+        <p class="error" id="e-email" data-error-for="email"></p>
+      </div>
+    </div>
+
+    <div class="row two">
+      <div class="field">
+        <label for="f-org">Business, church or organization <span class="opt">optional</span></label>
+        <input id="f-org" name="organization" type="text" autocomplete="organization" maxlength="160" />
+      </div>
+      <div class="field">
+        <label for="f-site">Current website <span class="opt">optional</span></label>
+        <input id="f-site" name="website" type="text" inputmode="url" autocomplete="url" maxlength="300" placeholder="Web address, if you have one" />
+      </div>
+    </div>
+
+    <fieldset class="group" data-group="christmas">
+      <legend>About the church event <span class="opt">optional</span></legend>
+      <p class="hint">A rough idea is fine. You can ask before anything is decided.</p>
+      <div class="row three">
+        <div class="field">
+          <label for="f-date">Date</label>
+          <input id="f-date" name="event-date" type="date" />
+        </div>
+        <div class="field">
+          <label for="f-time">Start time</label>
+          <input id="f-time" name="event-time" type="time" />
+        </div>
+        <div class="field">
+          <label for="f-town">Town</label>
+          <input id="f-town" name="event-town" type="text" maxlength="80" placeholder="e.g. Manchester" />
+        </div>
+      </div>
+      <label class="check">
+        <input type="checkbox" name="date-flexible" value="yes" data-flexible />
+        We don’t have a firm date yet
+      </label>
+    </fieldset>
+
+    <fieldset class="group" data-group="photography">
+      <legend>About the photographs <span class="opt">optional</span></legend>
+      <div class="row two">
+        <div class="field">
+          <label for="f-session">Kind of session</label>
+          <select id="f-session" name="session-type">
+            <option value="">Not sure yet</option>
+            <option>Portraits</option>
+            <option>An event</option>
+            {seasonal && <option data-seasonal>Christmas mini session</option>}
+            <option>Something else</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="f-day">Preferred day</label>
+          <input id="f-day" name="preferred-day" type="text" maxlength="80" placeholder="e.g. a Saturday morning" />
+        </div>
+      </div>
+    </fieldset>
+
+    <div class="field" data-field="message">
+      <label for="f-message">What are you working on?</label>
+      <p class="hint" id="h-message">A few sentences is plenty. What should be easier, and by when?</p>
+      <textarea id="f-message" name="message" rows="6" required maxlength="4000" aria-describedby="h-message e-message"></textarea>
+      <p class="error" id="e-message" data-error-for="message"></p>
+    </div>
+
+    <p class="privacy muted">
+      I use these details only to reply to you. Please don’t include passwords, payment details or private information about children.
+    </p>
+
+    <div class="submit-row">
+      <button class="btn" type="submit" data-submit>Send inquiry</button>
+      <span class="muted alt">or email <a href={`mailto:${site.email}`}>{site.email}</a></span>
+    </div>
+  </form>
+
+  <div class="result success" data-success tabindex="-1" hidden>
+    <h2 class="h3">Your inquiry was submitted.</h2>
+    <p class="lead" data-success-detail>Your date is still unconfirmed.</p>
+    <p class="muted">
+      I read every inquiry myself and reply by email. If you don’t see a reply, check your spam folder or write to{' '}
+      <a href={`mailto:${site.email}`}>{site.email}</a>.
+    </p>
+    <p><button type="button" class="link-btn" data-new>Write another inquiry</button></p>
+  </div>
+
+  <div class="result fallback" data-fallback tabindex="-1" hidden>
+    <h2 class="h4" data-fallback-title>Your inquiry wasn’t sent.</h2>
+    <p data-fallback-detail>
+      Nothing went through, and what you wrote is still in the form. You can send it as an email instead.
+    </p>
+    <div class="fallback-actions">
+      <a class="btn" data-mailto href={`mailto:${site.email}`}>Open email draft</a>
+      <button type="button" class="btn btn--quiet" data-copy>Copy my message</button>
+      <button type="button" class="link-btn" data-retry>Try sending again</button>
+    </div>
+    <p class="copy-status muted" data-copy-status role="status"></p>
+  </div>
+</div>
+
+<style>
+  .inquiry {
+    display: grid;
+    gap: 24px;
+  }
+  form {
+    display: grid;
+    gap: 22px;
+  }
+  .row {
+    display: grid;
+    gap: 22px var(--gutter);
+  }
+  .row.two {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .row.three {
+    grid-template-columns: 1.2fr 1fr 1.4fr;
+  }
+  .field {
+    display: grid;
+    gap: 6px;
+    align-content: start;
+  }
+  label,
+  legend {
+    font-weight: 550;
+    font-size: 1rem;
+  }
+  .opt {
+    font-weight: 400;
+    color: var(--ink-muted);
+    font-size: 0.875rem;
+    margin-left: 4px;
+  }
+  .hint {
+    font-size: var(--step-small);
+    color: var(--ink-muted);
+  }
+  input[type='text'],
+  input[type='email'],
+  input[type='date'],
+  input[type='time'],
+  select,
+  textarea {
+    width: 100%;
+    min-height: 48px;
+    padding: 10px 12px;
+    border: 1px solid #8c8a80;
+    border-radius: 6px;
+    background: #fffefa;
+    font-size: 1rem;
+    line-height: 1.4;
+    transition: border-color var(--t-fast) var(--ease), box-shadow var(--t-fast) var(--ease);
+  }
+  textarea {
+    resize: vertical;
+    min-height: 150px;
+  }
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: none;
+    border-color: var(--ink);
+    box-shadow: 0 0 0 3px rgba(150, 62, 38, 0.28);
+  }
+  [aria-invalid='true'] {
+    border-color: #a3341c !important;
+    border-width: 2px;
+  }
+  .error {
+    color: #a3341c;
+    font-size: var(--step-small);
+    font-weight: 500;
+  }
+  .error:empty {
+    display: none;
+  }
+  .group {
+    border: 1px solid var(--hairline);
+    border-radius: 8px;
+    padding: 18px 20px 20px;
+    margin: 0;
+    display: grid;
+    gap: 14px;
+    background: var(--paper);
+  }
+  .group[disabled] {
+    display: none;
+  }
+  legend {
+    padding: 0 6px;
+    margin-left: -6px;
+  }
+  .check {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    font-weight: 450;
+  }
+  .check input {
+    width: 20px;
+    height: 20px;
+    accent-color: var(--clay-deep);
+  }
+  .chosen {
+    padding: 12px 16px;
+    background: var(--parchment);
+    border-radius: 6px;
+    font-size: var(--step-small);
+  }
+  .privacy {
+    font-size: var(--step-small);
+  }
+  .submit-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 24px;
+  }
+  .submit-row .btn {
+    min-width: 180px;
+  }
+  .alt {
+    font-size: var(--step-small);
+  }
+  .error-summary {
+    border: 2px solid #a3341c;
+    border-radius: 8px;
+    padding: 18px 20px;
+    background: #fbf1ec;
+  }
+  .error-summary ul {
+    margin-top: 8px;
+    padding-left: 1.2em;
+  }
+  .error-summary a {
+    color: #8a2a16;
+    font-weight: 500;
+  }
+  .result {
+    border-top: 2px solid var(--ink);
+    padding-top: 20px;
+    display: grid;
+    gap: 12px;
+  }
+  .result:focus {
+    outline: none;
+  }
+  .fallback {
+    border-top-color: var(--clay-deep);
+    background: #fbf3ee;
+    padding: 20px;
+    border-radius: 0 0 8px 8px;
+  }
+  .fallback-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 16px;
+  }
+  .link-btn {
+    background: none;
+    border: 0;
+    padding: 0;
+    min-height: 44px;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    color: var(--ink);
+    cursor: pointer;
+    font-weight: 500;
+  }
+  @media (max-width: 640px) {
+    .row.two,
+    .row.three {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<script>
+  import {
+    parseProjectType,
+    labelFor,
+    validateInquiry,
+    inquirySummary,
+    inquirySubject,
+    mailtoHref,
+    encodeForm,
+    submitInquiry,
+    type InquiryFields,
+    type ProjectType,
+  } from '../lib/inquiry';
+
+  const root = document.querySelector<HTMLElement>('[data-inquiry]');
+  if (root) {
+    const email = root.dataset.email!;
+    const form = root.querySelector<HTMLFormElement>('[data-form]')!;
+    const typeSel = form.querySelector<HTMLSelectElement>('#f-type')!;
+    const chosen = root.querySelector<HTMLElement>('[data-chosen]')!;
+    const summary = root.querySelector<HTMLElement>('[data-error-summary]')!;
+    const list = root.querySelector<HTMLElement>('[data-error-list]')!;
+    const success = root.querySelector<HTMLElement>('[data-success]')!;
+    const fallback = root.querySelector<HTMLElement>('[data-fallback]')!;
+    const submitBtn = root.querySelector<HTMLButtonElement>('[data-submit]')!;
+    const groups = [...form.querySelectorAll<HTMLFieldSetElement>('[data-group]')];
+    const flexible = form.querySelector<HTMLInputElement>('[data-flexible]')!;
+
+    const val = (n: string) => (form.elements.namedItem(n) as HTMLInputElement | null)?.value ?? '';
+    const fields = (): InquiryFields => ({
+      name: val('name'),
+      email: val('email'),
+      type: typeSel.value as ProjectType,
+      message: val('message'),
+      organization: val('organization'),
+      website: val('website'),
+      eventDate: val('event-date'),
+      eventTime: val('event-time'),
+      eventTown: val('event-town'),
+      dateFlexible: flexible.checked,
+      sessionType: val('session-type'),
+      preferredDay: val('preferred-day'),
+    });
+
+    const syncGroups = () => {
+      groups.forEach((g) => (g.disabled = g.dataset.group !== typeSel.value));
+    };
+    const syncDate = () => {
+      ['event-date', 'event-time'].forEach((n) => {
+        const el = form.elements.namedItem(n) as HTMLInputElement;
+        el.disabled = flexible.checked;
+        if (flexible.checked) el.value = '';
+      });
+    };
+
+    // Preselect from ?type= (allowlisted). Show what was chosen so it isn't asked twice.
+    const preset = parseProjectType(location.search);
+    const hasPreset = /[?&](type|service)=/.test(location.search) && preset !== 'general';
+    typeSel.value = preset;
+    if (hasPreset) {
+      chosen.hidden = false;
+      chosen.textContent = '';
+      const strong = document.createElement('strong');
+      strong.textContent = labelFor(preset);
+      chosen.append('You’re asking about: ', strong, '. You can change this below.');
+    }
+    syncGroups();
+    typeSel.addEventListener('change', syncGroups);
+    flexible.addEventListener('change', syncDate);
+
+    const clearErrors = () => {
+      form.querySelectorAll('[aria-invalid]').forEach((el) => el.removeAttribute('aria-invalid'));
+      form.querySelectorAll<HTMLElement>('[data-error-for]').forEach((el) => (el.textContent = ''));
+      list.textContent = '';
+      summary.hidden = true;
+    };
+    const showErrors = (errs: ReturnType<typeof validateInquiry>) => {
+      clearErrors();
+      errs.forEach((e) => {
+        const id = e.field === 'type' ? 'f-type' : `f-${e.field}`;
+        const input = document.getElementById(id);
+        input?.setAttribute('aria-invalid', 'true');
+        const slot = form.querySelector<HTMLElement>(`[data-error-for="${e.field}"]`);
+        if (slot) slot.textContent = e.message;
+        const li = document.createElement('li');
+        const a = document.createElement('a');
+        a.href = `#${id}`;
+        a.textContent = e.message;
+        a.addEventListener('click', (ev) => {
+          ev.preventDefault();
+          input?.focus();
+        });
+        li.append(a);
+        list.append(li);
+      });
+      summary.hidden = false;
+      summary.focus();
+    };
+
+    const showFallback = (offline: boolean) => {
+      const f = fields();
+      const body = inquirySummary(f);
+      root.querySelector<HTMLAnchorElement>('[data-mailto]')!.href = mailtoHref(email, inquirySubject(f), body);
+      root.querySelector('[data-fallback-title]')!.textContent = offline
+        ? 'You seem to be offline, so nothing was sent.'
+        : 'Your inquiry wasn’t sent.';
+      root.querySelector('[data-fallback-detail]')!.textContent = offline
+        ? 'What you wrote is still in the form. Send it when you’re back online, or copy it into an email.'
+        : 'Something went wrong on the way, and nothing went through. What you wrote is still in the form. You can send it as an email instead.';
+      root.querySelector('[data-copy-status]')!.textContent = '';
+      fallback.hidden = false;
+      fallback.focus();
+    };
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      fallback.hidden = true;
+      const f = fields();
+      const errs = validateInquiry(f);
+      if (errs.length) return showErrors(errs);
+      clearErrors();
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Sending…';
+      const data: Record<string, string> = {};
+      new FormData(form).forEach((v, k) => (data[k] = String(v)));
+      const outcome = await submitInquiry(encodeForm(data));
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Send inquiry';
+      if (outcome === 'success') {
+        form.hidden = true;
+        const dated = f.type === 'christmas' || f.type === 'photography';
+        root.querySelector('[data-success-detail]')!.textContent = dated
+          ? 'Your date is still unconfirmed.'
+          : 'Nothing is booked or agreed yet. I’ll reply by email.';
+        success.hidden = false;
+        success.focus();
+      } else {
+        showFallback(outcome === 'offline');
+      }
+    });
+
+    root.querySelector('[data-retry]')!.addEventListener('click', () => form.requestSubmit());
+    root.querySelector('[data-copy]')!.addEventListener('click', async () => {
+      const status = root.querySelector<HTMLElement>('[data-copy-status]')!;
+      try {
+        await navigator.clipboard.writeText(`To: ${email}\nSubject: ${inquirySubject(fields())}\n\n${inquirySummary(fields())}`);
+        status.textContent = `Copied. Paste it into an email to ${email}.`;
+      } catch {
+        status.textContent = `Copying is blocked in this browser. Select your message in the form and copy it, then email ${email}.`;
+      }
+    });
+    root.querySelector('[data-new]')!.addEventListener('click', () => {
+      form.reset();
+      typeSel.value = preset;
+      syncGroups();
+      syncDate();
+      success.hidden = true;
+      form.hidden = false;
+      (form.elements.namedItem('name') as HTMLInputElement).focus();
+    });
+    // Live re-validation once a field has been flagged.
+    form.addEventListener('input', (e) => {
+      const t = e.target as HTMLElement;
+      if (t.getAttribute('aria-invalid') !== 'true') return;
+      const name = t.id.replace('f-', '') as keyof InquiryFields;
+      const still = validateInquiry(fields()).some((er) => er.field === name);
+      if (!still) {
+        t.removeAttribute('aria-invalid');
+        const slot = form.querySelector<HTMLElement>(`[data-error-for="${name}"]`);
+        if (slot) slot.textContent = '';
+      }
+    });
+  }
+</script>

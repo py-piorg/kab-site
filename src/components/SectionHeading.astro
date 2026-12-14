@@ -1,0 +1,33 @@
+---
+interface Props {
+  title: string;
+  id?: string;
+  level?: 'h2' | 'h3';
+  kicker?: string;
+  link?: { href: string; label: string };
+}
+const { title, id, level = 'h2', kicker, link } = Astro.props;
+const Tag = level;
+---
+<div class="section-heading">
+  <div>
+    {kicker && <p class="kicker">{kicker}</p>}
+    <Tag class={level === 'h2' ? 'h2' : 'h3'} id={id}>{title}</Tag>
+  </div>
+  {link && <a class="link-arrow" href={link.href}>{link.label} <span class="arrow" aria-hidden="true">→</span></a>}
+</div>
+<style>
+  .section-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px 32px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--hairline);
+    margin-bottom: clamp(28px, 4vw, 48px);
+  }
+  .kicker {
+    margin-bottom: 10px;
+  }
+</style>

@@ -1,0 +1,103 @@
+---
+import PageShell from '../../layouts/PageShell.astro';
+import ProjectPreview from '../../components/ProjectPreview.astro';
+import { projects, type ProjectCategory } from '../../content/projects';
+
+const order: ProjectCategory[] = ['Websites', 'Robotics & hardware', 'Research'];
+const groups = order.map((c) => ({ c, items: projects.filter((p) => p.category === c) }));
+const slug = (c: string) => c.toLowerCase().replace(/[^a-z]+/g, '-');
+---
+<PageShell
+  title="Work"
+  description="Websites for a fundraiser, a healthcare startup and five ministries, robotics with FRC Team 7153, and independent research on retinal images."
+  og="work"
+>
+  <section class="container head" aria-labelledby="work-title">
+    <h1 class="display" id="work-title">Work</h1>
+    <p class="lead muted">
+      Client websites, team robotics and independent research. Each project says what was mine, what state it’s in and whether it
+      shipped.
+    </p>
+    <nav class="cats" aria-label="Project categories">
+      {groups.map((g) => <a href={`#${slug(g.c)}`}>{g.c} <span class="muted">({g.items.length})</span></a>)}
+      <a href="/photography">Photography</a>
+    </nav>
+  </section>
+
+  {
+    groups.map((g) => (
+      <section class="container section group" id={slug(g.c)} aria-labelledby={`h-${slug(g.c)}`}>
+        <h2 class="h3 group-title" id={`h-${slug(g.c)}`}>{g.c}</h2>
+        <ul class="list">
+          {g.items.map((p) => (
+            <li>
+              <ProjectPreview project={p} variant="compact" />
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))
+  }
+
+  <section class="container section--tight foot">
+    <p class="h4">Have something like this in mind?</p>
+    <a class="btn" href="/contact">Start a project</a>
+  </section>
+</PageShell>
+
+<style>
+  .head {
+    padding-block: clamp(40px, 6vw, 88px) 16px;
+    display: grid;
+    gap: 20px;
+  }
+  .head > * {
+    max-width: 860px;
+  }
+  .cats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 24px;
+  }
+  .cats a {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--ink);
+  }
+  .group {
+    padding-bottom: 0;
+  }
+  .group-title {
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--ink);
+    margin-bottom: 40px;
+  }
+  .list {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 64px var(--gutter);
+  }
+  .list > li:nth-child(even) {
+    margin-top: clamp(0px, 6vw, 96px);
+  }
+  .foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-top: var(--section);
+    border-top: 1px solid var(--hairline);
+  }
+  @media (max-width: 767px) {
+    .list {
+      grid-template-columns: 1fr;
+    }
+    .list > li:nth-child(even) {
+      margin-top: 0;
+    }
+  }
+</style>

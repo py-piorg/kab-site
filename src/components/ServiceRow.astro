@@ -1,0 +1,76 @@
+---
+interface Props {
+  name: string;
+  outcome: string;
+  price: string;
+  href: string;
+  linkLabel: string;
+  note?: string;
+  headingLevel?: 'h3' | 'h4';
+  seasonal?: boolean;
+}
+const { name, outcome, price, href, linkLabel, note, headingLevel = 'h3', seasonal = false } = Astro.props;
+const H = headingLevel;
+const isQuote = price === 'Quote';
+---
+<li class="service-row" data-seasonal={seasonal ? '' : undefined}>
+  <H class="name">{name}</H>
+  <p class="outcome">{outcome}{note && <span class="note"> {note}</span>}</p>
+  <p class="price">
+    {isQuote ? <span class="quote">By quote</span> : <><span class="from">from</span> {price}</>}
+  </p>
+  <a class="link-arrow go" href={href}>{linkLabel}<span class="visually-hidden">: {name}</span> <span class="arrow" aria-hidden="true">→</span></a>
+</li>
+<style>
+  .service-row {
+    display: grid;
+    grid-template-columns: minmax(0, 3.2fr) minmax(0, 5fr) minmax(0, 1.5fr) minmax(0, 2.6fr);
+    gap: 8px var(--gutter);
+    align-items: baseline;
+    padding: 22px 0;
+    border-bottom: 1px solid var(--hairline);
+  }
+  .name {
+    font-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+    line-height: 1.25;
+    letter-spacing: -0.012em;
+  }
+  .outcome {
+    color: var(--ink-muted);
+    font-size: 1.0625rem;
+  }
+  .note {
+    color: var(--ink-muted);
+  }
+  .price {
+    font-family: var(--serif);
+    font-size: 1.5rem;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    font-variant-numeric: lining-nums;
+  }
+  .from {
+    font-family: var(--sans);
+    font-size: 0.9375rem;
+    color: var(--ink-muted);
+  }
+  .quote {
+    font-size: 1.125rem;
+  }
+  .go {
+    justify-self: end;
+    font-size: var(--step-small);
+    text-align: right;
+  }
+  @media (max-width: 860px) {
+    .service-row {
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-areas: 'name price' 'outcome outcome' 'go go';
+      row-gap: 6px;
+    }
+    .name { grid-area: name; }
+    .price { grid-area: price; text-align: right; }
+    .outcome { grid-area: outcome; }
+    .go { grid-area: go; justify-self: start; text-align: left; }
+  }
+</style>

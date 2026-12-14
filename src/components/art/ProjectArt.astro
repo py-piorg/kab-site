@@ -1,0 +1,96 @@
+---
+/** Small drawings for projects without a screenshot. Each is labeled honestly in its caption. */
+interface Props { kind: 'frc' | 'leaf' | 'study' | 'triple'; class?: string }
+const { kind, class: cls } = Astro.props;
+const labels = {
+  frc: 'Schematic sketch of a robot drivetrain seen from above: four wheel modules at the corners, a controller and a power hub joined by a wiring loop',
+  leaf: 'Concept sketch of a small wheeled robot with a rotating brush at the front and a collection bin behind',
+  study: 'Diagram sketch: many retinal photographs, a few of them marked as labeled, feeding two models that are compared',
+  triple: 'Sketch of a fanned stack of sixteen page outlines',
+};
+---
+<svg class:list={['ink-art', cls]} viewBox="0 0 480 340" role="img" aria-label={labels[kind]}>
+  {kind === 'frc' && (
+    <g>
+      <path class="center" d="M240 20 L240 320" /><path class="center" d="M60 170 L420 170" />
+      <rect class="i-f" x="100" y="40" width="280" height="260" rx="8" />
+      <rect class="sketch" x="102" y="42" width="280" height="260" rx="8" transform="rotate(-0.6 240 170)" />
+      <rect class="fine" x="114" y="54" width="252" height="232" rx="4" />
+      {[[134, 74], [346, 74], [134, 266], [346, 266]].map(([x, y]) => (
+        <g>
+          <circle class="i-p" cx={x} cy={y} r="26" />
+          <rect class="i" x={x! - 7} y={y! - 17} width="14" height="34" rx="3" transform={`rotate(${x! < 240 ? 30 : -30} ${x} ${y})`} />
+          <circle class="dot" cx={x} cy={y} r="2" />
+        </g>
+      ))}
+      <rect class="i-p" x="200" y="136" width="80" height="56" rx="4" />
+      <path class="fine" d="M210 150 L260 150 M210 160 L244 160" />
+      <rect class="i-p" x="208" y="222" width="64" height="34" rx="3" />
+      <path class="clay-s" d="M134 100 C 150 150, 180 160, 200 164 M280 164 C 300 160, 330 150, 346 100 M346 240 C 330 210, 300 200, 280 182 M200 182 C 180 200, 150 210, 134 240" />
+      <path class="dash" d="M240 192 L240 222" />
+    </g>
+  )}
+  {kind === 'leaf' && (
+    <g>
+      <path class="mute" d="M20 288 L460 288" />
+      <g class="fine">{Array.from({ length: 16 }, (_, i) => <path d={`M${32 + i * 27} 288 l -8 10`} />)}</g>
+      <path class="i-f" d="M150 160 L370 160 L384 226 L140 226 Z" />
+      <path class="sketch" d="M151 162 L371 158 L386 228" />
+      <rect class="i-p" x="300" y="96" width="70" height="64" rx="4" />
+      <path class="fine" d="M306 108 L364 108 M306 118 L350 118" />
+      <rect class="i-p" x="196" y="140" width="62" height="20" rx="2" />
+      <path class="fine" d="M204 146 L246 146" />
+      <circle class="i-f" cx="194" cy="248" r="38" /><circle class="fine" cx="194" cy="248" r="10" />
+      <circle class="i-f" cx="338" cy="248" r="38" /><circle class="fine" cx="338" cy="248" r="10" />
+      <circle class="i-f" cx="104" cy="250" r="34" />
+      <g class="fine">{Array.from({ length: 18 }, (_, i) => {
+        const a = (i * 20 * Math.PI) / 180;
+        return <path d={`M${104 + 12 * Math.cos(a)} ${250 + 12 * Math.sin(a)} L${104 + 33 * Math.cos(a + 0.25)} ${250 + 33 * Math.sin(a + 0.25)}`} />;
+      })}</g>
+      <circle class="i" cx="104" cy="250" r="12" />
+      <path class="i" d="M104 250 L160 196" />
+      <path class="dash" d="M60 220 A 50 50 0 0 1 104 200" /><path class="i" d="M100 196 l 6 4 l -6 4" />
+      <g class="i-f">
+        <path transform="translate(40 270) rotate(-20)" d="M0 0 Q9 -6 20 0 Q9 6 0 0Z" />
+        <path transform="translate(22 282) rotate(14)" d="M0 0 Q8 -5 17 0 Q8 5 0 0Z" />
+      </g>
+      <path class="clay" transform="translate(56 284) rotate(-160)" d="M0 0 Q9 -6 20 0 Q9 6 0 0Z" />
+    </g>
+  )}
+  {kind === 'study' && (
+    <g>
+      {Array.from({ length: 12 }, (_, i) => {
+        const x = 60 + (i % 4) * 46;
+        const y = 70 + Math.floor(i / 4) * 66;
+        const lab = i === 1 || i === 6;
+        return (
+          <g>
+            <circle class={lab ? 'i-p' : 'i-f'} cx={x} cy={y} r="19" />
+            <path class="fine" d={`M${x - 10} ${y + 4} q 6 -8 12 -3 t 8 -6`} />
+            <circle class="fine" cx={x + 6} cy={y} r="3" />
+            {lab && <circle class="clay" cx={x + 15} cy={y - 15} r="4" />}
+          </g>
+        );
+      })}
+      <path class="dash" d="M240 140 C 280 100, 300 96, 330 96" /><path class="dash" d="M240 200 C 280 240, 300 244, 330 244" />
+      <rect class="i-f" x="330" y="70" width="110" height="54" rx="6" />
+      <rect class="i-f" x="330" y="216" width="110" height="54" rx="6" />
+      <path class="fine" d="M346 90 L420 90 M346 104 L396 104 M346 236 L420 236 M346 250 L404 250" />
+      <path class="mute" d="M385 124 L385 216" />
+      <path class="i" d="M377 168 L393 168 M385 160 L385 176" transform="rotate(45 385 168)" />
+    </g>
+  )}
+  {kind === 'triple' && (
+    <g>
+      {Array.from({ length: 16 }, (_, i) => (
+        <rect class={i === 15 ? 'i-f' : 'fine'} x="170" y="60" width="150" height="200" rx="3" transform={`rotate(${-24 + i * 3.2} 245 300)`} fill={i === 15 ? undefined : 'var(--paper)'} />
+      ))}
+      <g transform={`rotate(${-24 + 15 * 3.2} 245 300)`}>
+        <path class="fine" d="M186 84 L270 84 M186 100 L240 100" />
+        <rect class="i-p" x="186" y="120" width="118" height="54" rx="2" />
+        <path class="fine" d="M186 194 L300 194 M186 206 L280 206 M186 218 L292 218" />
+      </g>
+      <path class="center" d="M245 300 L245 330" />
+    </g>
+  )}
+</svg>

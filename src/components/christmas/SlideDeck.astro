@@ -1,0 +1,344 @@
+---
+/**
+ * Five-slide 16:9 sample for a fictional candlelight service.
+ * Without JavaScript every slide is shown in order. With it, a controlled gallery:
+ * previous/next, arrow keys, position, and full screen.
+ */
+const branch = `
+  <path d="M10 92 C 40 70, 80 46, 150 24" class="s"/>
+  ${[[28, 80, -50], [40, 72, 40], [56, 62, -60], [70, 55, 32], [86, 46, -70], [102, 40, 24], [118, 33, -84], [134, 28, 10]]
+    .map(([x, y, r]) => `<path class="l" transform="translate(${x} ${y}) rotate(${r})" d="M0 0 Q8 -4.2 18 0 Q8 4.2 0 0Z"/>`)
+    .join('')}`;
+---
+<div class="deck" data-deck role="region" aria-roledescription="slide gallery" aria-label="Sample slideshow for a fictional candlelight service" tabindex="0">
+  <div class="viewport">
+    <ol class="track" data-track>
+      <li class="slide s-welcome" data-slide aria-roledescription="slide" aria-label="Slide 1 of 5: Welcome">
+        <div class="frame">
+          <svg class="branch" viewBox="0 0 160 100" aria-hidden="true" set:html={branch}></svg>
+          <p class="small-caps">Elm Street Chapel</p>
+          <p class="big">Welcome to our<br /><em>Candlelight Service</em></p>
+          <span class="gold-rule" aria-hidden="true"></span>
+          <p class="sub">Christmas Eve · 7:00 pm</p>
+        </div>
+      </li>
+      <li class="slide s-order" data-slide aria-roledescription="slide" aria-label="Slide 2 of 5: Order of service">
+        <div class="frame left">
+          <p class="title">Tonight</p>
+          <span class="gold-rule" aria-hidden="true"></span>
+          <ol class="order">
+            <li>Prelude</li>
+            <li>Welcome and prayer</li>
+            <li>Carols together</li>
+            <li>Reading · Luke 2</li>
+            <li>Lighting the candles</li>
+            <li>Blessing</li>
+          </ol>
+        </div>
+      </li>
+      <li class="slide s-reading" data-slide aria-roledescription="slide" aria-label="Slide 3 of 5: Scripture reading, Luke 2:1–20">
+        <div class="frame">
+          <p class="small-caps">Reading</p>
+          <p class="huge">Luke 2:1–20</p>
+          <span class="gold-rule" aria-hidden="true"></span>
+          <p class="sub">The birth of Jesus</p>
+          <p class="note">Page 1012 in the pew Bibles</p>
+        </div>
+      </li>
+      <li class="slide s-announce" data-slide aria-roledescription="slide" aria-label="Slide 4 of 5: Community announcement">
+        <div class="frame left">
+          <p class="small-caps">This week</p>
+          <p class="title">Christmas morning breakfast</p>
+          <span class="gold-rule" aria-hidden="true"></span>
+          <p class="sub">Fellowship hall · 9:00 am</p>
+          <p class="body">Everyone is welcome. Bring a neighbor.</p>
+        </div>
+      </li>
+      <li class="slide s-closing" data-slide aria-roledescription="slide" aria-label="Slide 5 of 5: Closing">
+        <div class="frame">
+          <svg class="candle" viewBox="0 0 40 90" aria-hidden="true">
+            <path class="flame" d="M20 6 C 27 18, 27 26, 20 30 C 13 26, 13 18, 20 6 Z" />
+            <path class="s" d="M20 30 L20 36" />
+            <rect class="s" x="12" y="36" width="16" height="48" rx="2" />
+          </svg>
+          <p class="big">Merry Christmas</p>
+          <span class="gold-rule" aria-hidden="true"></span>
+          <p class="sub">Go in peace. Thank you for celebrating with us.</p>
+        </div>
+      </li>
+    </ol>
+  </div>
+  <div class="controls js-only">
+    <button type="button" class="ctl" data-prev aria-label="Previous slide">← <span class="ctl-label">Previous</span></button>
+    <p class="pos" aria-live="polite"><span data-pos>Slide 1 of 5</span><span class="pos-name" data-pos-name>: Welcome</span></p>
+    <button type="button" class="ctl" data-next aria-label="Next slide"><span class="ctl-label">Next</span> →</button>
+    <button type="button" class="ctl fs" data-fs>Full screen</button>
+  </div>
+  <p class="deck-note muted">Demonstration only. Elm Street Chapel and this service are fictional. Use ← and → to move between slides.</p>
+</div>
+
+<style>
+  .deck {
+    --ever: #24453a;
+    --gold: #a8873e;
+    --ivory: #fbf8f0;
+    outline: none;
+  }
+  .deck:focus-visible .viewport {
+    outline: 2px solid var(--clay-deep);
+    outline-offset: 4px;
+  }
+  .viewport {
+    border-radius: 6px;
+    overflow: hidden;
+    border: 1px solid var(--rule-strong);
+    background: var(--ivory);
+  }
+  .track {
+    list-style: none;
+    display: grid;
+    gap: 1px;
+    background: var(--hairline);
+  }
+  :global(html.js) .track {
+    display: block;
+    background: none;
+  }
+  :global(html.js) .slide:not(.is-active) {
+    display: none;
+  }
+  .slide {
+    aspect-ratio: 16 / 9;
+    background: var(--ivory);
+    container-type: inline-size;
+    position: relative;
+  }
+  .frame {
+    position: absolute;
+    inset: 6% 8%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    color: var(--ever);
+    gap: 2.2cqi;
+  }
+  .frame.left {
+    align-items: flex-start;
+    text-align: left;
+  }
+  .frame p {
+    margin: 0;
+  }
+  .small-caps {
+    font-family: var(--sans);
+    font-size: 2.3cqi;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #5d6f64;
+  }
+  .big {
+    font-family: var(--serif);
+    font-size: 6.4cqi;
+    line-height: 1.08;
+    letter-spacing: -0.02em;
+    font-weight: 450;
+  }
+  .big em {
+    font-style: italic;
+  }
+  .huge {
+    font-family: var(--serif);
+    font-size: 10cqi;
+    line-height: 1;
+    letter-spacing: -0.03em;
+  }
+  .title {
+    font-family: var(--serif);
+    font-size: 5.4cqi;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+  }
+  .sub {
+    font-family: var(--sans);
+    font-size: 3.3cqi;
+    font-weight: 500;
+    color: var(--ever);
+  }
+  .body,
+  .note {
+    font-size: 2.9cqi;
+    color: #3d5a4f;
+  }
+  .gold-rule {
+    display: block;
+    width: 14cqi;
+    height: 0.25cqi;
+    min-height: 1px;
+    background: var(--gold);
+  }
+  .order {
+    list-style: none;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.6cqi 6cqi;
+    font-family: var(--serif);
+    font-size: 3.7cqi;
+    line-height: 1.2;
+    counter-reset: o;
+    margin-top: 1cqi;
+  }
+  .order li {
+    counter-increment: o;
+    display: flex;
+    gap: 1.6cqi;
+  }
+  .order li::before {
+    content: counter(o);
+    font-family: var(--sans);
+    font-size: 2.4cqi;
+    color: var(--gold);
+    font-weight: 600;
+    padding-top: 0.7cqi;
+  }
+  .branch {
+    width: 16cqi;
+    position: absolute;
+    right: 0;
+    top: 0;
+  }
+  .branch :global(.s),
+  .candle .s {
+    fill: none;
+    stroke: var(--ever);
+    stroke-width: 1.4;
+  }
+  .branch :global(.l) {
+    fill: var(--ivory);
+    stroke: var(--ever);
+    stroke-width: 1.1;
+  }
+  .candle {
+    width: 4.4cqi;
+  }
+  .flame {
+    fill: var(--clay);
+  }
+  .s-welcome::after,
+  .s-closing::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: 7%;
+    width: 1.1cqi;
+    height: 1.1cqi;
+    border-radius: 50%;
+    background: var(--gold);
+    box-shadow: -3cqi 0 0 -0.3cqi var(--gold), 3cqi 0 0 -0.3cqi var(--gold);
+    transform: translateX(-50%);
+  }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+    margin-top: 12px;
+  }
+  .ctl {
+    min-height: 44px;
+    padding: 0 14px;
+    border: 1px solid var(--rule-strong);
+    border-radius: var(--radius);
+    background: var(--paper);
+    font-size: var(--step-small);
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .ctl:hover {
+    border-color: var(--ink);
+    background: var(--parchment);
+  }
+  .pos {
+    flex: 1;
+    text-align: center;
+    font-size: var(--step-small);
+    font-variant-numeric: tabular-nums;
+  }
+  .fs {
+    margin-left: auto;
+  }
+  .deck-note {
+    margin-top: 8px;
+    font-size: 0.875rem;
+  }
+  /* Full screen: center one slide on a dark mat. */
+  .deck:fullscreen {
+    background: #10120f;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 2vh 2vw;
+  }
+  .deck:fullscreen .viewport {
+    width: min(100%, calc((100vh - 90px) * 16 / 9));
+    margin: 0 auto;
+    border: 0;
+  }
+  .deck:fullscreen .controls,
+  .deck:fullscreen .deck-note {
+    width: min(100%, calc((100vh - 90px) * 16 / 9));
+    margin-inline: auto;
+    color: #e9e6dc;
+  }
+  .deck:fullscreen .deck-note {
+    display: none;
+  }
+  @media (max-width: 520px) {
+    .ctl-label {
+      display: none;
+    }
+    .pos-name {
+      display: none;
+    }
+    .fs {
+      margin-left: 0;
+    }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-deck]').forEach((deck) => {
+    const slides = [...deck.querySelectorAll<HTMLElement>('[data-slide]')];
+    const pos = deck.querySelector<HTMLElement>('[data-pos]')!;
+    const posName = deck.querySelector<HTMLElement>('[data-pos-name]')!;
+    const fsBtn = deck.querySelector<HTMLButtonElement>('[data-fs]')!;
+    let i = 0;
+    const show = (n: number) => {
+      i = (n + slides.length) % slides.length;
+      slides.forEach((s, k) => s.classList.toggle('is-active', k === i));
+      pos.textContent = `Slide ${i + 1} of ${slides.length}`;
+      posName.textContent = `: ${slides[i]!.getAttribute('aria-label')!.split(': ').slice(1).join(': ')}`;
+    };
+    deck.querySelector('[data-prev]')!.addEventListener('click', () => show(i - 1));
+    deck.querySelector('[data-next]')!.addEventListener('click', () => show(i + 1));
+    deck.addEventListener('keydown', (e) => {
+      if ((e.target as HTMLElement).closest('input, select, textarea')) return;
+      if (e.key === 'ArrowRight') (show(i + 1), e.preventDefault());
+      if (e.key === 'ArrowLeft') (show(i - 1), e.preventDefault());
+      if (e.key === 'Home') (show(0), e.preventDefault());
+      if (e.key === 'End') (show(slides.length - 1), e.preventDefault());
+    });
+    if (!document.fullscreenEnabled) fsBtn.hidden = true;
+    fsBtn.addEventListener('click', async () => {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else await deck.requestFullscreen().catch(() => {});
+    });
+    document.addEventListener('fullscreenchange', () => {
+      fsBtn.textContent = document.fullscreenElement === deck ? 'Exit full screen' : 'Full screen';
+      if (document.fullscreenElement === deck) deck.focus();
+    });
+    show(0);
+  });
+</script>

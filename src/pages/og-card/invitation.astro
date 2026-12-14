@@ -1,0 +1,21 @@
+---
+// Render-only page for exporting the invitation sample to MP4 (scripts/make-video.mjs). Not linked.
+import '../../styles/global.css';
+import Invitation from '../../components/christmas/Invitation.astro';
+---
+<!doctype html>
+<html lang="en" class="js">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex" />
+    <title>Invitation render</title>
+    <style is:global>
+      body { margin: 0; background: #fbf8f0; }
+      .wrap { width: 100vw; height: 100vh; }
+      .wrap .invite { max-width: none; width: 100vw; }
+    </style>
+  </head>
+  <body>
+    <div class="wrap"><Invitation render /></div>
+  </body>
+</html>

@@ -1,0 +1,78 @@
+---
+import { footerNav, site } from '../config/site';
+const year = new Date().getFullYear();
+---
+<footer class="site-footer">
+  <div class="container">
+    <div class="grid foot">
+      <div class="who">
+        <p class="name">{site.name}</p>
+        <p class="muted">{site.locationShort}</p>
+        <p><a href={`mailto:${site.email}`}>{site.email}</a></p>
+      </div>
+      <nav class="links" aria-label="Footer">
+        <ul>
+          {footerNav.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
+        </ul>
+      </nav>
+    </div>
+    <p class="colophon muted">
+      © {year} {site.name}. Drawings and words by me. Set in Source Serif 4 and Inter.
+    </p>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    border-top: 1px solid var(--hairline);
+    padding-block: 56px 40px;
+    font-size: var(--step-small);
+  }
+  .foot {
+    row-gap: 32px;
+  }
+  .who {
+    grid-column: 1 / span 5;
+    display: grid;
+    gap: 6px;
+  }
+  .name {
+    font-family: var(--serif);
+    font-size: 1.375rem;
+    letter-spacing: -0.015em;
+  }
+  .who a {
+    font-size: 1rem;
+  }
+  .links {
+    grid-column: 7 / -1;
+  }
+  .links ul {
+    list-style: none;
+    columns: 2;
+    column-gap: var(--gutter);
+  }
+  .links a {
+    display: inline-flex;
+    min-height: 40px;
+    align-items: center;
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .links a:hover {
+    color: var(--clay-deep);
+    text-decoration: underline;
+  }
+  .colophon {
+    margin-top: 40px;
+    padding-top: 20px;
+    border-top: 1px solid var(--hairline);
+    font-size: var(--step-fig);
+  }
+  @media (max-width: 767px) {
+    .who,
+    .links {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

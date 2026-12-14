@@ -1,0 +1,235 @@
+---
+import PageShell from '../layouts/PageShell.astro';
+import OrderSlipArt from '../components/art/OrderSlipArt.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import ServiceRow from '../components/ServiceRow.astro';
+import Figure from '../components/Figure.astro';
+import FoodTruckDemo from '../components/demos/FoodTruckDemo.astro';
+import CateringDemo from '../components/demos/CateringDemo.astro';
+import { webServices, quoteTerms, formatPrice } from '../config/pricing';
+import { projectBySlug } from '../content/projects';
+import { site } from '../config/site';
+
+const ontime = projectBySlug('ontime-healthcare')!;
+const ministry = projectBySlug('ministry-websites')!;
+---
+<PageShell
+  title="Website help for small businesses"
+  description="Small, useful improvements to a business website: simple edits from $75, pages from $95, inquiry forms from $115 and interactive tools from $175. Based in East Hartford, CT."
+  og="business"
+>
+  <section class="container hero" aria-labelledby="biz-title">
+    <div class="hero-text">
+      <p class="kicker">For restaurants, shops, studios and local services</p>
+      <h1 class="display" id="biz-title">What should be easier on your website?</h1>
+      <p class="lead muted">
+        Maybe it’s getting a catering quote, choosing a class or finding the next food truck stop. I build small
+        improvements around the thing your customers came to do.
+      </p>
+      <div class="actions">
+        <a class="btn" href="/contact?type=business">Tell me what’s getting in the way</a>
+        <a class="link-arrow" href="#prices">See prices <span class="arrow" aria-hidden="true">→</span></a>
+      </div>
+      <p class="reply muted">Or email <a href={`mailto:${site.email}?subject=${encodeURIComponent('Website question')}`}>{site.email}</a>. You’ll hear back from me, not a team.</p>
+    </div>
+    <figure class="hero-art">
+      <OrderSlipArt />
+      <figcaption class="fig-label">Fig. 05&ensp; From the counter to the phone</figcaption>
+    </figure>
+  </section>
+
+  <section class="section band" id="prices" aria-labelledby="prices-title">
+    <div class="container">
+      <SectionHeading title="Small jobs, clear starting prices" id="prices-title" />
+      <ul class="price-list">
+        {webServices.map((s) => <ServiceRow name={s.name} outcome={s.outcome} price={formatPrice(s.from)} href={s.href} linkLabel={s.linkLabel} />)}
+      </ul>
+      <div class="terms grid">
+        <h3 class="h4 terms-title">How a quote works</h3>
+        <ul class="terms-list">
+          {quoteTerms.map((t) => <li>{t}</li>)}
+          <li>A whole online store, payment setup or custom backend is never a $75 job. Those are quoted individually, and any price we already agreed stays.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section container" aria-labelledby="demo-title">
+    <SectionHeading
+      title="Two small ideas you can try"
+      id="demo-title"
+      kicker="Concepts built for this page. The businesses are made up."
+    />
+    <div class="grid demos">
+      <div class="demo-a">
+        <p class="demo-intro">
+          <strong>A food truck that moves every day.</strong> Customers want two things: where are you, and when do you stop serving?
+          Pick a stop, then plan a pickup.
+        </p>
+        <FoodTruckDemo />
+      </div>
+      <div class="demo-b">
+        <p class="demo-intro">
+          <strong>A kitchen that caters on weekends.</strong> Instead of a long back-and-forth, the inquiry arrives with the guest count and
+          pickup time already in it.
+        </p>
+        <CateringDemo />
+      </div>
+    </div>
+  </section>
+
+  <section class="section band" aria-labelledby="shipped-title">
+    <div class="container">
+      <SectionHeading title="What actually shipped" id="shipped-title" link={{ href: '/work', label: 'All projects' }} />
+      <div class="grid shipped">
+        <div class="ship-a">
+          <Figure shot={ontime.image!} label="Client site" aspect="16 / 10" sizes="(min-width: 900px) 600px, 100vw" />
+          <p class="ship-text">
+            <a href={`/work/${ontime.slug}`}>OnTime Healthcare</a> — a public website for a small staffing startup.
+          </p>
+        </div>
+        <div class="ship-b">
+          <Figure shot={ministry.image!} label="Live site" aspect="16 / 10" sizes="(min-width: 900px) 600px, 100vw" />
+          <p class="ship-text">
+            <a href={`/work/${ministry.slug}`}>Five ministry websites</a> — including the email form I traced back to missing configuration.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section container steps" aria-labelledby="steps-title">
+    <div class="grid">
+      <h2 class="h2 steps-title" id="steps-title">How it goes</h2>
+      <ol class="step-list">
+        <li><span class="n fig-label">01</span><p><strong>You tell me what’s slow.</strong> A sentence is enough: “People keep calling to ask our hours.”</p></li>
+        <li><span class="n fig-label">02</span><p><strong>I reply with a price and what I need.</strong> Usually access to your site and the text or photos for the change.</p></li>
+        <li><span class="n fig-label">03</span><p><strong>I build it, you review it.</strong> One round of edits is included for small projects.</p></li>
+      </ol>
+    </div>
+    <div class="closing">
+      <a class="btn" href="/contact?type=business">Tell me what’s getting in the way</a>
+    </div>
+  </section>
+</PageShell>
+
+<style>
+  .hero {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--gutter);
+    align-items: center;
+    padding-block: clamp(40px, 6vw, 96px);
+  }
+  .hero-text {
+    grid-column: 1 / span 7;
+    display: grid;
+    gap: 22px;
+  }
+  .hero-text .display {
+    font-size: clamp(2.75rem, 1.5rem + 4vw, 5.25rem);
+  }
+  .reply {
+    font-size: var(--step-small);
+  }
+  .hero-art {
+    grid-column: 9 / -1;
+    margin: 0;
+  }
+  .hero-art figcaption {
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid var(--hairline);
+  }
+  .price-list {
+    list-style: none;
+    border-top: 1px solid var(--ink);
+  }
+  .terms {
+    margin-top: 40px;
+    row-gap: 12px;
+  }
+  .terms-title {
+    grid-column: 1 / span 4;
+  }
+  .terms-list {
+    grid-column: 5 / -1;
+    padding-left: 1.1em;
+    display: grid;
+    gap: 8px;
+    color: var(--ink-muted);
+  }
+  .demos {
+    row-gap: 56px;
+    align-items: start;
+  }
+  .demo-a {
+    grid-column: 1 / span 6;
+  }
+  .demo-b {
+    grid-column: 7 / -1;
+  }
+  .demo-intro {
+    margin-bottom: 18px;
+    max-width: 52ch;
+  }
+  .shipped {
+    row-gap: 40px;
+  }
+  .ship-a {
+    grid-column: 1 / span 6;
+  }
+  .ship-b {
+    grid-column: 7 / -1;
+  }
+  .ship-text {
+    margin-top: 12px;
+  }
+  .steps-title {
+    grid-column: 1 / span 4;
+  }
+  .step-list {
+    grid-column: 6 / -1;
+    list-style: none;
+    border-top: 1px solid var(--ink);
+  }
+  .step-list li {
+    display: grid;
+    grid-template-columns: 48px 1fr;
+    gap: 12px;
+    padding: 20px 0;
+    border-bottom: 1px solid var(--hairline);
+  }
+  .n {
+    padding-top: 4px;
+  }
+  .closing {
+    margin-top: 48px;
+    display: flex;
+    justify-content: flex-end;
+  }
+  @media (max-width: 899px) {
+    .hero-text,
+    .hero-art,
+    .terms-title,
+    .terms-list,
+    .demo-a,
+    .demo-b,
+    .ship-a,
+    .ship-b,
+    .steps-title,
+    .step-list {
+      grid-column: 1 / -1;
+    }
+    .hero-art {
+      max-width: 420px;
+      margin-top: 32px;
+    }
+    .steps-title {
+      margin-bottom: 20px;
+    }
+    .closing {
+      justify-content: flex-start;
+    }
+  }
+</style>

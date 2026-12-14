@@ -1,0 +1,31 @@
+---
+import PageShell from '../layouts/PageShell.astro';
+---
+<PageShell title="Page not found" noindex description="This page doesn’t exist.">
+  <section class="container section nf">
+    <p class="fig-label">Error 404</p>
+    <h1 class="display">Out of focus.</h1>
+    <p class="lead muted">This page doesn’t exist, or it moved when the site was rebuilt.</p>
+    <ul class="links">
+      <li><a class="link-arrow" href="/">Homepage <span class="arrow" aria-hidden="true">→</span></a></li>
+      <li><a class="link-arrow" href="/work">Work <span class="arrow" aria-hidden="true">→</span></a></li>
+      <li><a class="link-arrow" href="/business">For businesses <span class="arrow" aria-hidden="true">→</span></a></li>
+      <li><a class="link-arrow" href="/christmas">Christmas media <span class="arrow" aria-hidden="true">→</span></a></li>
+      <li><a class="link-arrow" href="/contact">Start a project <span class="arrow" aria-hidden="true">→</span></a></li>
+    </ul>
+  </section>
+</PageShell>
+<style>
+  .nf {
+    display: grid;
+    gap: 20px;
+    min-height: 50vh;
+    align-content: center;
+  }
+  .links {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 28px;
+  }
+</style>

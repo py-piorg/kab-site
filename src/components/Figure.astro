@@ -1,0 +1,66 @@
+---
+import { Picture } from 'astro:assets';
+import type { Shot } from '../content/projects';
+interface Props {
+  shot: Shot;
+  label?: string;
+  sizes?: string;
+  eager?: boolean;
+  /** Crop to this aspect ratio, e.g. "16 / 10". */
+  aspect?: string;
+}
+const { shot, label, sizes = '(min-width: 1280px) 820px, (min-width: 768px) 66vw, 100vw', eager = false, aspect } = Astro.props;
+---
+<figure class="figure">
+  <div class="mat" style={aspect ? `--aspect:${aspect}` : undefined}>
+    <Picture
+      src={shot.src}
+      alt={shot.alt}
+      formats={['avif', 'webp']}
+      fallbackFormat="jpg"
+      widths={[480, 800, 1200, 1440]}
+      sizes={sizes}
+      loading={eager ? 'eager' : 'lazy'}
+      fetchpriority={eager ? 'high' : 'auto'}
+      decoding="async"
+    />
+  </div>
+  <figcaption>
+    {label && <span class="fig-label">{label}</span>}
+    <span>{shot.caption}</span>
+  </figcaption>
+</figure>
+<style>
+  .figure {
+    margin: 0;
+  }
+  .mat {
+    background: var(--parchment);
+    padding: clamp(10px, 2vw, 22px);
+    border: 1px solid var(--hairline);
+    border-radius: 4px;
+  }
+  .mat :global(img) {
+    width: 100%;
+    height: auto;
+    border: 1px solid #c9c5b9;
+    border-radius: 2px;
+  }
+  .mat[style] :global(img) {
+    aspect-ratio: var(--aspect);
+    object-fit: cover;
+    object-position: top center;
+  }
+  figcaption {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 14px;
+    margin-top: 10px;
+    font-size: var(--step-fig);
+    line-height: 1.5;
+    color: var(--ink-muted);
+  }
+  figcaption > span:last-child {
+    font-size: 0.875rem;
+  }
+</style>

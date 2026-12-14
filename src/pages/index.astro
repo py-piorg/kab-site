@@ -1,0 +1,213 @@
+---
+import PageShell from '../layouts/PageShell.astro';
+import LensArt from '../components/art/LensArt.astro';
+import ProgramArt from '../components/art/ProgramArt.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import ProjectPreview from '../components/ProjectPreview.astro';
+import ServiceRow from '../components/ServiceRow.astro';
+import { featured, secondary } from '../content/projects';
+import { webServices, churchServices, formatPrice } from '../config/pricing';
+import { christmasSeason } from '../config/season';
+import { isSeasonActive } from '../lib/season';
+import { site } from '../config/site';
+
+const seasonal = isSeasonActive();
+const homeServices = webServices.filter((s) => s.id !== 'build');
+---
+<PageShell title={site.name} description={site.description} og="home">
+  <section class="hero container" aria-labelledby="hero-title">
+    <div class="hero-text">
+      <p class="kicker">{site.location}</p>
+      <h1 class="display" id="hero-title">
+        I build websites, <br class="br" />robots and tools <br class="br" />for <em class="accent">seeing clearly.</em>
+      </h1>
+      <p class="lead intro">
+        I’m Kwabena. I build websites for small businesses, lead programming and electrical work on a robotics team, and
+        study how computers interpret images of the eye.
+      </p>
+      <div class="actions">
+        <a class="btn" href="#work">See selected work</a>
+        <a class="link-arrow" href="/contact">Start a project <span class="arrow" aria-hidden="true">→</span></a>
+      </div>
+    </div>
+    <div class="hero-art">
+      <LensArt />
+    </div>
+  </section>
+
+  {
+    seasonal && (
+      <aside class="container season-line" data-seasonal aria-label="Seasonal offer">
+        <div class="season-inner">
+          <ProgramArt class="season-art" decorative />
+          <p>
+            <a href="/christmas">
+              Planning a Christmas service? See the ${christmasSeason.packagePrice} media package&nbsp;<span aria-hidden="true">→</span>
+            </a>
+          </p>
+        </div>
+      </aside>
+    )
+  }
+
+  <section class="section container" id="work" aria-labelledby="work-title">
+    <SectionHeading title="Selected work" id="work-title" link={{ href: '/work', label: 'All projects' }} />
+    <ProjectPreview project={featured} variant="feature" figLabel="Fig. 02" />
+    <div class="grid secondary">
+      <div class="sec-a"><ProjectPreview project={secondary[0]!} figLabel="Fig. 03" /></div>
+      <div class="sec-b"><ProjectPreview project={secondary[1]!} figLabel="Fig. 04" /></div>
+    </div>
+  </section>
+
+  <section class="section band" aria-labelledby="services-title">
+    <div class="container">
+      <SectionHeading title="Services and starting prices" id="services-title" link={{ href: '/services', label: 'How pricing works' }} />
+      <ul class="price-list">
+        {homeServices.map((s) => <ServiceRow name={s.name} outcome={s.outcome} price={formatPrice(s.from)} href={s.href} linkLabel={s.linkLabel} />)}
+        {seasonal && churchServices.map((s) => (
+          <ServiceRow seasonal name={s.name} outcome={s.outcome} price={formatPrice(s.from)} href={s.href} linkLabel={s.linkLabel} />
+        ))}
+        <ServiceRow name="Photography" outcome="Events and portraits, edited and delivered as a private gallery." price="Quote" href="/photography" linkLabel="See photography" />
+      </ul>
+      <p class="price-note muted">
+        Starting prices for small jobs. The final cost depends on your platform, your content and the features you need. Larger builds are
+        quoted individually.
+      </p>
+    </div>
+  </section>
+
+  <section class="section container about" aria-labelledby="about-title">
+    <div class="grid">
+      <h2 class="h2 about-title" id="about-title">Who you’ll be working with</h2>
+      <div class="about-text prose">
+        <p>
+          Most of what I’ve learned came from following a problem until it gave up its cause. I once traced a contact form that
+          had gone silent, through the browser and the server, to a few missing lines of configuration. On a competition
+          robot I look for the same thing in wiring and code. I also play piano for worship, where being ready before
+          the room fills up matters more than anything clever.
+        </p>
+        <p>You’ll talk with me directly, from the first email to the finished work.</p>
+        <p class="ask">What are you working on?</p>
+        <p>
+          <a class="link-arrow" href="/contact">Ask about a project <span class="arrow" aria-hidden="true">→</span></a>
+          <span class="muted or">or email <a href={`mailto:${site.email}`}>{site.email}</a></span>
+        </p>
+      </div>
+    </div>
+  </section>
+</PageShell>
+
+<style>
+  .hero {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--gutter);
+    align-items: center;
+    padding-top: clamp(36px, 5vw, 72px);
+    padding-bottom: clamp(32px, 4vw, 56px);
+  }
+  .hero-text {
+    grid-column: 1 / span 7;
+    display: grid;
+    gap: 24px;
+  }
+  .hero-text .display {
+    margin-top: -4px;
+  }
+  .intro {
+    max-width: 34em;
+    color: var(--ink-muted);
+  }
+  .actions {
+    margin-top: 8px;
+  }
+  .hero-art {
+    grid-column: 8 / -1;
+    max-width: 560px;
+    justify-self: end;
+    width: 100%;
+  }
+  .season-line {
+    padding-bottom: 8px;
+  }
+  .season-inner {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 14px 0;
+    border-top: 1px solid var(--hairline);
+    border-bottom: 1px solid var(--hairline);
+  }
+  .season-inner :global(.season-art) {
+    width: 64px;
+    flex: none;
+  }
+  .season-inner a {
+    font-weight: 500;
+  }
+  .secondary {
+    margin-top: clamp(56px, 7vw, 104px);
+    row-gap: 56px;
+  }
+  .sec-a {
+    grid-column: 1 / span 6;
+  }
+  .sec-b {
+    grid-column: 8 / -1;
+    margin-top: clamp(0px, 8vw, 120px);
+  }
+  .price-list {
+    list-style: none;
+    border-top: 1px solid var(--ink);
+  }
+  .price-note {
+    margin-top: 20px;
+    font-size: var(--step-small);
+    max-width: 60ch;
+  }
+  .about-title {
+    grid-column: 1 / span 5;
+  }
+  .about-text {
+    grid-column: 7 / -1;
+  }
+  .ask {
+    font-family: var(--serif);
+    font-size: var(--step-h3);
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    margin-top: 1.4em !important;
+  }
+  .or {
+    display: inline-block;
+    margin-left: 16px;
+    font-size: var(--step-small);
+  }
+
+  @media (max-width: 1100px) {
+    .br {
+      display: none;
+    }
+  }
+  @media (max-width: 899px) {
+    .hero-text,
+    .hero-art,
+    .sec-a,
+    .sec-b,
+    .about-title,
+    .about-text {
+      grid-column: 1 / -1;
+    }
+    .hero-art {
+      justify-self: center;
+      max-width: 480px;
+      margin-top: 40px;
+    }
+    .sec-b {
+      margin-top: 0;
+    }
+    .about-title {
+      margin-bottom: 24px;
+    }
+  }
+</style>

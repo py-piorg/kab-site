@@ -1,0 +1,42 @@
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# /booking is the same inquiry flow as /contact. Query strings (e.g. ?type=christmas) pass through.
+[[redirects]]
+  from = "/booking"
+  to = "/contact"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/booking/"
+  to = "/contact"
+  status = 301
+  force = true
+
+# Old single-page anchors lived on "/", so no other inbound paths need redirects.
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"
+    X-Frame-Options = "SAMEORIGIN"
+
+[[headers]]
+  for = "/fonts/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/_astro/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+# Deploy previews and branch deploys are kept out of search by a robots meta tag:
+# pages are only indexable when Netlify builds with CONTEXT=production.

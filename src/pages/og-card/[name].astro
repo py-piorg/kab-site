@@ -1,0 +1,64 @@
+---
+/**
+ * Share-image templates (1200 × 630). Not linked anywhere; scripts/make-og.mjs
+ * screenshots them into public/og/*.png. Kept out of the sitemap and search.
+ */
+import '../../styles/global.css';
+import LensArt from '../../components/art/LensArt.astro';
+import ProgramArt from '../../components/art/ProgramArt.astro';
+import OrderSlipArt from '../../components/art/OrderSlipArt.astro';
+import CameraArt from '../../components/art/CameraArt.astro';
+import ProjectArt from '../../components/art/ProjectArt.astro';
+import { site } from '../../config/site';
+
+
+export function getStaticPaths() {
+  const cards = {
+    home: { line: 'I build websites, robots and tools for seeing clearly.', art: 'lens' },
+    business: { line: 'What should be easier on your website?', art: 'slip' },
+    christmas: { line: 'Christmas media for your church.', art: 'program' },
+    contact: { line: 'What are you working on?', art: 'lens' },
+    work: { line: 'Websites, robots and a closer look.', art: 'lens' },
+    services: { line: 'Small jobs, clear starting prices.', art: 'slip' },
+    research: { line: 'The limits of a retinal foundation model.', art: 'study' },
+    about: { line: 'A student developer, robotics lead and photographer.', art: 'camera' },
+    photography: { line: 'Kwabena’s Photos', art: 'camera' },
+  } as const;
+  return Object.entries(cards).map(([name, card]) => ({ params: { name }, props: { card } }));
+}
+const { card } = Astro.props as { card: { line: string; art: 'lens' | 'slip' | 'program' | 'camera' | 'study' } };
+---
+<!doctype html>
+<html lang="en" class="js">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex" />
+    <title>Share card</title>
+    <style>
+      body { margin: 0; }
+      .card { width: 1200px; height: 630px; box-sizing: border-box; padding: 64px 72px; display: grid; grid-template-columns: 1fr 440px; gap: 48px; background: var(--paper); border-bottom: 10px solid var(--parchment); }
+      .left { display: flex; flex-direction: column; justify-content: space-between; }
+      .name { font-family: var(--serif); font-size: 30px; letter-spacing: -0.015em; }
+      .line { font-family: var(--serif); font-size: 72px; line-height: 1.04; letter-spacing: -0.04em; font-weight: 420; }
+      .foot { font-size: 22px; color: var(--ink-muted); }
+      .art { display: grid; place-items: center; }
+      .art svg { width: 100%; }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <div class="left">
+        <p class="name">{site.name}</p>
+        <p class="line">{card.line}</p>
+        <p class="foot">{site.locationShort}</p>
+      </div>
+      <div class="art">
+        {card.art === 'lens' && <LensArt interactive={false} id="og-lens" />}
+        {card.art === 'program' && <ProgramArt decorative />}
+        {card.art === 'slip' && <OrderSlipArt />}
+        {card.art === 'camera' && <CameraArt />}
+        {card.art === 'study' && <ProjectArt kind="study" />}
+      </div>
+    </div>
+  </body>
+</html>

@@ -1,0 +1,80 @@
+---
+import PageShell from '../layouts/PageShell.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import ServiceRow from '../components/ServiceRow.astro';
+import { webServices, churchServices, seasonalExtras, quoteTerms, formatPrice } from '../config/pricing';
+import { isSeasonActive } from '../lib/season';
+const seasonal = isSeasonActive();
+---
+<PageShell
+  title="Services and prices"
+  description="Starting prices for small website jobs, Christmas media for churches and photography in Greater Hartford."
+  og="services"
+>
+  <section class="container head" aria-labelledby="svc-title">
+    <h1 class="display" id="svc-title">Services and prices</h1>
+    <p class="lead muted">
+      Small, specific jobs with a starting price, and larger work by quote. Every price here is a starting point, and the quote you get
+      in writing is the one that counts.
+    </p>
+  </section>
+
+  <section class="container section--tight" aria-labelledby="web-title">
+    <SectionHeading title="Websites" id="web-title" link={{ href: '/business', label: 'For businesses: see examples' }} />
+    <ul class="price-list">
+      {webServices.map((s) => <ServiceRow name={s.name} outcome={s.outcome} price={formatPrice(s.from)} href={s.href} linkLabel={s.linkLabel} />)}
+    </ul>
+    <ul class="terms">{quoteTerms.map((t) => <li>{t}</li>)}</ul>
+  </section>
+
+  {
+    seasonal && (
+      <section class="container section--tight" data-seasonal aria-labelledby="church-title">
+        <SectionHeading title="For churches this Christmas" id="church-title" link={{ href: '/christmas', label: 'See the sample' }} />
+        <ul class="price-list">
+          {churchServices.map((s) => <ServiceRow name={s.name} outcome={s.outcome} price={formatPrice(s.from)} href={s.href} linkLabel={s.linkLabel} />)}
+          {seasonalExtras.filter((x) => x.id === 'slideshow').map((x) => (
+            <ServiceRow name={x.name} outcome={x.detail} price={formatPrice(x.price)} href="/contact?type=christmas" linkLabel="Ask about slides" />
+          ))}
+        </ul>
+      </section>
+    )
+  }
+
+  <section class="container section--tight last" aria-labelledby="photo-title">
+    <SectionHeading title="Photography" id="photo-title" link={{ href: '/photography', label: 'Kwabena’s Photos' }} />
+    <ul class="price-list">
+      <ServiceRow name="Events and portraits" outcome="Edited photographs delivered in a private gallery, with location data removed." price="Quote" href="/contact?type=photography" linkLabel="Ask about a session" />
+      {seasonal && seasonalExtras.filter((x) => x.id !== 'slideshow').map((x) => (
+        <ServiceRow seasonal name={x.name} outcome={x.detail} price={formatPrice(x.price, x.unit)} href={x.id === 'mini' ? '/contact?type=photography' : '/contact?type=general'} linkLabel="Ask" />
+      ))}
+    </ul>
+  </section>
+</PageShell>
+
+<style>
+  .head {
+    padding-block: clamp(40px, 6vw, 88px) 8px;
+    display: grid;
+    gap: 20px;
+  }
+  .head > * {
+    max-width: 880px;
+  }
+  .price-list {
+    list-style: none;
+    border-top: 1px solid var(--ink);
+  }
+  .terms {
+    margin-top: 20px;
+    padding-left: 1.1em;
+    display: grid;
+    gap: 6px;
+    color: var(--ink-muted);
+    font-size: var(--step-small);
+    max-width: 70ch;
+  }
+  .last {
+    padding-bottom: var(--section);
+  }
+</style>
