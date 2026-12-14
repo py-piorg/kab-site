@@ -10,6 +10,7 @@ import { webServices, churchServices, formatPrice } from '../config/pricing';
 import { christmasSeason } from '../config/season';
 import { isSeasonActive } from '../lib/season';
 import { site } from '../config/site';
+import { atAGlance } from '../content/profile';
 
 const seasonal = isSeasonActive();
 const homeServices = webServices.filter((s) => s.id !== 'build');
@@ -52,6 +53,19 @@ const homeServices = webServices.filter((s) => s.id !== 'build');
     )
   }
 
+  <section class="container glance-wrap" aria-label="At a glance">
+    <ul class="glance">
+      {
+        atAGlance.map((g, i) => (
+          <li data-reveal style={`--d:${i}`}>
+            <p class="glance-figure">{g.figure}</p>
+            <p class="glance-label">{g.label}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
   <section class="section container" id="work" aria-labelledby="work-title">
     <SectionHeading title="Selected work" id="work-title" link={{ href: '/work', label: 'All projects' }} />
     <div data-reveal><ProjectPreview project={featured} variant="feature" figLabel="Fig. 02" /></div>
@@ -88,7 +102,10 @@ const homeServices = webServices.filter((s) => s.id !== 'build');
           robot I look for the same thing in wiring and code. I also play piano for worship, where being ready before
           the room fills up matters more than anything clever.
         </p>
-        <p>You’ll talk with me directly, from the first email to the finished work.</p>
+        <p>
+          This winter I start a cybersecurity internship at The Hartford. You’ll still talk with me directly, from the first email to
+          the finished work. <a href="/about">More about me</a>.
+        </p>
         <p class="ask">What are you working on?</p>
         <p>
           <a class="link-arrow" href="/contact">Ask about a project <span class="arrow" aria-hidden="true">↗</span></a>
@@ -204,6 +221,43 @@ const homeServices = webServices.filter((s) => s.id !== 'build');
     width: 0.7em;
     height: 0.7em;
   }
+  .glance-wrap {
+    padding-top: clamp(8px, 2vw, 24px);
+  }
+  .glance {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    background: var(--ink);
+    color: var(--paper);
+    border-radius: 16px;
+    padding: clamp(24px, 3.5vw, 44px) clamp(20px, 3vw, 40px);
+    gap: 28px;
+  }
+  .glance li {
+    display: grid;
+    gap: 8px;
+    align-content: start;
+    padding-left: 20px;
+    border-left: 1px solid rgba(250, 249, 245, 0.2);
+  }
+  .glance-figure {
+    font-family: var(--serif);
+    font-size: clamp(1.75rem, 1.2rem + 1.5vw, 2.6rem);
+    font-weight: 560;
+    letter-spacing: -0.025em;
+    line-height: 1;
+    font-variation-settings: 'opsz' 30;
+  }
+  .glance li:first-child .glance-figure {
+    color: #e8a083;
+  }
+  .glance-label {
+    font-size: var(--step-small);
+    line-height: 1.45;
+    color: #cfcdc4;
+    max-width: 24ch;
+  }
   .secondary {
     margin-top: clamp(56px, 7vw, 104px);
     row-gap: 56px;
@@ -244,6 +298,30 @@ const homeServices = webServices.filter((s) => s.id !== 'build');
   }
 
   @media (max-width: 899px) {
+    .glance {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 600px) {
+    .glance {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0;
+      padding-block: 8px;
+    }
+    .glance li {
+      grid-template-columns: 7.5rem minmax(0, 1fr);
+      align-items: baseline;
+      gap: 12px;
+      padding: 18px 0;
+      border-left: 0;
+      border-top: 1px solid rgba(250, 249, 245, 0.16);
+    }
+    .glance li:first-child {
+      border-top: 0;
+    }
+    .glance-figure {
+      font-size: 1.6rem;
+    }
     .hero {
       grid-template-columns: minmax(0, 1fr);
     }

@@ -42,7 +42,7 @@ export interface Project {
   liveNote?: string;
   image?: Shot;
   extraImages?: Shot[];
-  art?: 'frc' | 'leaf' | 'study' | 'triple';
+  art?: 'frc' | 'leaf' | 'study' | 'triple' | 'rocket';
   sections: StorySection[];
   technical: string[];
   /** Where the case study sends a visitor who wants something similar. */
@@ -197,7 +197,7 @@ export const projects: Project[] = [
       {
         heading: 'The form that went quiet',
         paragraphs: [
-          'One of the email forms looked like it worked, but messages were not arriving. I followed a request from the browser to the server route that sends the email and found the cause there: the SMTP environment variables the route depends on were missing from the deployment. The code was not the problem. The configuration was.',
+          'One of the email forms looked like it worked, but messages were not arriving. I followed a request from the browser to the server route that sends the email and found the cause there: the SMTP environment variables the route depends on were missing from the deployment. The code was not the problem. The configuration was. Once the credentials were restored in Vercel, the prayer request form delivered again.',
           'The lesson I kept: check the environment before rewriting code, and never debug a contact form by sending test messages into a real ministry inbox.',
         ],
       },
@@ -212,7 +212,7 @@ export const projects: Project[] = [
   {
     slug: 'frc-team-7153',
     title: 'FRC Team 7153 Aetos Dios',
-    year: '2026 season',
+    year: '2026–present',
     role: 'Programming & Electrical Lead',
     status: 'Ongoing, team project',
     category: 'Robotics & hardware',
@@ -225,6 +225,13 @@ export const projects: Project[] = [
         heading: 'A team build',
         paragraphs: [
           'FRC Team 7153 Aetos Dios builds a new robot every season, together. The robot is the team’s work, not mine. My part is leading programming and electrical: writing robot code in Java with WPILib, coordinating the wiring and working on the autonomous routines that run in the first seconds of each match.',
+          'For those routines the robot has to know where it is. We use Limelight cameras and the AprilTags printed around the field so the robot can locate itself, and closed-loop control so it drives to a position instead of guessing.',
+        ],
+      },
+      {
+        heading: 'Passing it on',
+        paragraphs: [
+          'I also mentor younger students in FIRST LEGO League. Explaining why a robot drifted is the fastest way I know to find out whether I understand it myself.',
         ],
       },
       {
@@ -234,7 +241,12 @@ export const projects: Project[] = [
         ],
       },
     ],
-    technical: ['Java, WPILib command-based framework.', 'Autonomous routines, motor controller configuration and CAN wiring.'],
+    technical: [
+      'Java, WPILib command-based framework.',
+      'Autonomous routines with closed-loop control.',
+      'Limelight cameras and AprilTags for field localization.',
+      'Motor controller configuration and CAN wiring, coordinated with the mechanical team.',
+    ],
     inquiry: { label: 'Ask about robotics work', href: '/contact?type=general' },
   },
   {
@@ -266,6 +278,7 @@ export const projects: Project[] = [
   {
     slug: 'autonomous-leaf-collector',
     title: 'Autonomous leaf collector',
+    year: '2026–present',
     role: 'Designer and builder',
     status: 'Prototype',
     category: 'Robotics & hardware',
@@ -276,12 +289,46 @@ export const projects: Project[] = [
         heading: 'A chore worth automating',
         paragraphs: [
           'Raking leaves is slow, and most of the time is spent walking the same lines. I wanted to see whether a small robot could sweep leaves toward a collection bin on its own.',
-          'The prototype uses a Raspberry Pi for control, a rotating brush at the front and printed parts I designed in FreeCAD. It is a personal project and still a prototype. The drawing here is a concept sketch, not a photograph.',
+          'The prototype uses a Raspberry Pi for control, a rotating brush at the front, four-wheel skid steering and a motorized bin that tips to dump what it collects. A camera watches for the edge of the lawn so it knows where to turn.',
+          'I model the parts in FreeCAD and print them in PLA. It is a personal project and still a prototype. The drawing here is a concept sketch, not a photograph.',
         ],
       },
     ],
-    technical: ['Raspberry Pi controller.', 'FreeCAD models, 3D-printed brackets and housings.'],
+    technical: [
+      'Raspberry Pi controller, four-wheel skid steering.',
+      'Camera-based boundary detection.',
+      'Rotating brush and motorized dumping bin.',
+      'FreeCAD models, 3D-printed in PLA.',
+    ],
     inquiry: { label: 'Ask about the prototype', href: '/contact?type=general' },
+  },
+  {
+    slug: 'grid-fin-rocket',
+    title: 'A model rocket that steers itself down',
+    shortTitle: 'Grid-fin landing rocket',
+    year: '2024–present',
+    role: 'Designer and builder',
+    status: 'Competition entry',
+    category: 'Robotics & hardware',
+    summary: 'A model rocket that used grid fins to steer during landing. Awarded at the 2024 Connecticut Invention Convention.',
+    art: 'rocket',
+    sections: [
+      {
+        heading: 'Steering on the way down',
+        paragraphs: [
+          'Most model rockets drift wherever the wind takes the parachute. I wanted to see whether a small rocket could steer during its descent, the way full-size boosters use lattice-shaped grid fins to guide themselves back.',
+          'I designed and flew a rocket with grid fins that steered it during landing. The flight was successful, and the project earned the Locke Lord Emerging Innovator Award and an innovator award from Lockheed Martin at the 2024 Connecticut Invention Convention.',
+        ],
+      },
+      {
+        heading: 'Phoenix-1',
+        paragraphs: [
+          'I am now developing Phoenix-1, a follow-up landing demonstrator. The constraint I set myself is a materials budget under $200, because a design only a well-funded lab can build is less interesting to me than one a student team can.',
+        ],
+      },
+    ],
+    technical: ['Grid fins for control during descent.', 'Phoenix-1: target materials budget under $200.'],
+    inquiry: { label: 'Ask about the rocket', href: '/contact?type=general' },
   },
   {
     slug: 'triple-a-gas',
@@ -289,18 +336,18 @@ export const projects: Project[] = [
     role: 'Web developer',
     status: 'In progress',
     category: 'Websites',
-    summary: 'A 16-page website and staff administration portal for an LPG company in Ghana.',
+    summary: 'A 16-page website and staff attendance portal for an energy company in Ghana.',
     art: 'triple',
     sections: [
       {
         heading: 'Work in progress',
         paragraphs: [
-          'I am building a 16-page public website and a staff administration portal for a liquefied petroleum gas company in Ghana. The backend for the staff portal is still in progress.',
+          'I built a 16-page public website and a staff attendance portal for Triple A Gas, a liquefied petroleum gas company in Ghana. I am now developing the portal’s backend with Node.js and Express.',
           'Nothing from the portal is shown here. It is built for the company’s staff, and its screens are not mine to publish.',
         ],
       },
     ],
-    technical: ['Public pages plus an authenticated staff area; backend in progress.'],
+    technical: ['16 public pages plus an authenticated staff attendance area.', 'Backend in progress with Node.js and Express.'],
     inquiry: { label: 'Planning a larger build? Request a quote', href: '/contact?type=business' },
   },
 ];

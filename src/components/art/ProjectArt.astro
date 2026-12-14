@@ -1,9 +1,10 @@
 ---
 /** Small drawings for projects without a screenshot. Each is labeled honestly in its caption. */
-interface Props { kind: 'frc' | 'leaf' | 'study' | 'triple'; class?: string }
+interface Props { kind: 'frc' | 'leaf' | 'study' | 'triple' | 'rocket'; class?: string }
 const { kind, class: cls } = Astro.props;
 const labels = {
   frc: 'Schematic sketch of a robot drivetrain seen from above: four wheel modules at the corners, a controller and a power hub joined by a wiring loop',
+  rocket: 'Engineering sketch of a slender model rocket descending tail-first along a dashed curved path, with four lattice grid fins near its nose and landing legs folding out above the ground line',
   leaf: 'Concept sketch of a small wheeled robot with a rotating brush at the front and a collection bin behind',
   study: 'Diagram sketch: many retinal photographs, a few of them marked as labeled, feeding two models that are compared',
   triple: 'Sketch of a fanned stack of sixteen page outlines',
@@ -91,6 +92,26 @@ const labels = {
         <path class="fine" d="M186 194 L300 194 M186 206 L280 206 M186 218 L292 218" />
       </g>
       <path class="center" d="M245 300 L245 330" />
+    </g>
+  )}
+  {kind === 'rocket' && (
+    <g>
+      <path class="dash" d="M70 40 C 150 30, 230 60, 262 150" />
+      <path class="mute" d="M246 128 L262 150 L268 124" />
+      <g transform="rotate(8 300 190)">
+        <path class="i-f" d="M288 74 Q300 40 312 74 L312 262 L288 262 Z" />
+        <path class="fine" d="M288 108 L312 108 M288 214 L312 214" />
+        <path class="i-p" d="M290 120 L310 120 L310 200 L290 200 Z" />
+        <g set:html={`<rect class="i-f" x="262" y="86" width="24" height="22" rx="1"/><path class="fine" d="M268.0 86 L268.0 108 M262 91.5 L286 91.5"/><path class="fine" d="M274.0 86 L274.0 108 M262 97.0 L286 97.0"/><path class="fine" d="M280.0 86 L280.0 108 M262 102.5 L286 102.5"/><rect class="i-f" x="314" y="86" width="24" height="22" rx="1"/><path class="fine" d="M320.0 86 L320.0 108 M314 91.5 L338 91.5"/><path class="fine" d="M326.0 86 L326.0 108 M314 97.0 L338 97.0"/><path class="fine" d="M332.0 86 L332.0 108 M314 102.5 L338 102.5"/>`}></g>
+        <path class="fine" d="M286 92 L288 92 M312 92 L314 92" />
+        <path class="i" d="M288 248 L262 284 M312 248 L338 284 M300 256 L300 286" />
+        <path class="i" d="M256 284 L268 284 M332 284 L344 284" />
+        <path class="clay" d="M294 262 Q300 296 306 262 Z" />
+      </g>
+      <path class="i" d="M150 304 L440 304" />
+      <path class="mute" d="M170 312 L190 304 M210 312 L230 304 M250 312 L270 304 M290 312 L310 304 M330 312 L350 304 M370 312 L390 304 M410 312 L430 304" />
+      <path class="center" d="M306 40 L306 300" />
+      <circle class="dot" cx="306" cy="304" r="2.6" />
     </g>
   )}
 </svg>

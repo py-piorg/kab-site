@@ -49,8 +49,10 @@ import StudyDesign from '../components/StudyDesign.astro';
           don’t favor the foundation model.
         </p>
         <p>
-          One direction I’d like to explore next: instead of looking at a whole retinal image at once, teaching a model to pick the
-          single most informative close-up from a larger image.
+          So far I’ve built the evaluation pipelines in PyTorch, with safeguards against data leakage, so nothing a model is tested on can
+          slip into what it learned from. I’ve also tried combining models and recalibrating their confidence. Next, I’ve started evaluating a diabetic
+          retinopathy referral tool on paired retinal photographs from the public DeepDRiD dataset, for a science fair entry planned
+          for 2027.
         </p>
 
         <details class="tech">
@@ -66,8 +68,16 @@ import StudyDesign from '../components/StudyDesign.astro';
               difference between models isn’t just a lucky split.
             </p>
             <p>
-              <strong>Planned measures.</strong> Area under the ROC curve across label budgets, performance on low-prevalence
-              classes, and expected calibration error with reliability diagrams.
+              <strong>Measures.</strong> Discrimination with area under the ROC curve (AUROC), agreement with quadratic weighted
+              kappa, and calibration with expected calibration error (ECE) and reliability diagrams, across label budgets and on
+              low-prevalence classes.
+            </p>
+            <p>
+              <strong>Pipeline.</strong> PyTorch, with safeguards against data leakage between training and test sets. Model fusion and temperature
+              scaling tested as ways to improve calibration.
+            </p>
+            <p>
+              <strong>Next.</strong> A diabetic retinopathy referral tool evaluated on paired photographs from DeepDRiD.
             </p>
             <p class="muted">Design only. No values are reported on this page.</p>
           </div>
