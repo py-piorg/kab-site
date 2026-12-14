@@ -59,7 +59,7 @@
   --sans: 'Inter', 'Sans Fallback', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
   --mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace;
 
-  --step-display: clamp(3rem, 1.6rem + 4.6vw, 5.875rem); /* 48 → 94px */
+  --step-display: clamp(2.6rem, 1.4rem + 3.9vw, 5.125rem); /* 42 → 82px */
   --step-h2: clamp(2.25rem, 1.6rem + 2.2vw, 3.875rem); /* 36 → 62px */
   --step-h3: clamp(1.625rem, 1.3rem + 1.1vw, 2.5rem); /* 26 → 40px */
   --step-h4: clamp(1.25rem, 1.15rem + 0.4vw, 1.5rem);
@@ -76,6 +76,10 @@
   --header-h: 76px;
   --ease: cubic-bezier(0.3, 0.7, 0.2, 1);
   --t-fast: 180ms;
+  --t-reveal: 900ms;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --arrow-ne: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12 L12 4 M5.5 4 H12 V10.5'/%3E%3C/svg%3E");
+  --arrow-down: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 2.5 V13 M3.5 8.5 L8 13 L12.5 8.5'/%3E%3C/svg%3E");
 }
 
 /* ---------- Reset ---------- */
@@ -126,7 +130,7 @@ h2,
 h3,
 h4 {
   font-family: var(--serif);
-  font-weight: 420;
+  font-weight: 560;
   margin: 0;
   font-optical-sizing: auto;
   text-wrap: balance;
@@ -147,18 +151,27 @@ ol {
 .h3,
 .h4 {
   font-family: var(--serif);
-  font-weight: 420;
+  font-weight: 560;
   font-optical-sizing: auto;
+}
+.h3,
+.h4 {
+  font-weight: 520;
 }
 .display {
   font-size: var(--step-display);
   line-height: 1.04;
-  letter-spacing: -0.045em;
-  font-weight: 420;
+  letter-spacing: -0.03em;
+  font-weight: 620;
+  font-optical-sizing: none;
+  font-variation-settings: 'opsz' 30;
   padding-bottom: 0.06em; /* room for descenders */
 }
 .h2 {
   font-size: var(--step-h2);
+  font-weight: 600;
+  font-optical-sizing: none;
+  font-variation-settings: 'opsz' 32;
   line-height: 1.09;
   letter-spacing: -0.03em;
 }
@@ -208,7 +221,7 @@ ol {
 }
 em.accent {
   font-style: italic;
-  font-weight: 400;
+  font-weight: inherit;
 }
 
 /* ---------- Links ---------- */
@@ -235,13 +248,47 @@ a:hover {
   color: var(--clay-deep);
   text-decoration-color: currentColor;
 }
-.link-arrow .arrow {
+/* Arrows are drawn, not typed, so every font renders them the same. */
+.arrow {
   display: inline-block;
-  transition: transform var(--t-fast) var(--ease);
+  flex: none;
+  width: 0.8em;
+  height: 0.8em;
+  overflow: hidden;
+  text-indent: 2em;
+  white-space: nowrap;
+  vertical-align: -0.04em;
+  background-color: currentColor;
+  -webkit-mask: var(--arrow-ne) center / contain no-repeat;
+  mask: var(--arrow-ne) center / contain no-repeat;
+  transition: transform 260ms var(--ease-out);
 }
-.link-arrow:hover .arrow,
-.link-arrow:focus-visible .arrow {
-  transform: translateX(3px);
+.arrow--down {
+  -webkit-mask-image: var(--arrow-down);
+  mask-image: var(--arrow-down);
+}
+a:hover > .arrow,
+a:focus-visible > .arrow,
+button:hover > .arrow {
+  transform: translate(2px, -2px);
+}
+a:hover > .arrow--down,
+a:focus-visible > .arrow--down {
+  transform: translateY(3px);
+}
+.kicker--dot {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--ink);
+  font-weight: 450;
+}
+.kicker--dot::before {
+  content: '';
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--clay);
 }
 
 /* ---------- Focus ---------- */
@@ -259,7 +306,7 @@ a:hover {
   gap: 0.5em;
   min-height: 48px;
   padding: 0 22px;
-  border-radius: var(--radius);
+  border-radius: 9px;
   border: 1px solid var(--ink);
   background: var(--ink);
   color: var(--warm-white);
@@ -269,11 +316,22 @@ a:hover {
   line-height: 1.2;
   text-decoration: none;
   cursor: pointer;
-  transition: background-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease);
+  transition:
+    background-color var(--t-fast) var(--ease),
+    color var(--t-fast) var(--ease),
+    border-color var(--t-fast) var(--ease),
+    transform 260ms var(--ease-out),
+    box-shadow 260ms var(--ease-out);
 }
 .btn:hover {
-  background: #3a3934;
+  background: #34332e;
   color: var(--warm-white);
+  transform: translateY(-1px);
+  box-shadow: 0 8px 18px -12px rgba(32, 32, 29, 0.55);
+}
+.btn:active {
+  transform: translateY(0);
+  box-shadow: none;
 }
 .btn--quiet {
   background: transparent;
@@ -404,7 +462,56 @@ html.js .no-js-only {
   display: none !important;
 }
 
+/* ---------- Motion ---------- */
+/* Page-to-page cross-fade in browsers that support it. */
+@view-transition {
+  navigation: auto;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 260ms;
+  animation-timing-function: var(--ease);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Load-time entrance: plain CSS, so content shows even if scripts fail. */
+  .rise {
+    animation: rise var(--t-reveal) var(--ease-out) both;
+    animation-delay: calc(var(--d, 0) * 90ms + 80ms);
+  }
+  /* Every other page's opening section arrives the same way the homepage hero does. */
+  main > :first-child:not(.hero) {
+    animation: rise var(--t-reveal) var(--ease-out) 60ms both;
+  }
+  /* Scroll reveal: only armed when scripting is on (see PageShell). */
+  html.js.reveal-ready [data-reveal]:not(.is-in) {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+  html.js.reveal-ready [data-reveal] {
+    transition:
+      opacity var(--t-reveal) var(--ease-out),
+      transform var(--t-reveal) var(--ease-out);
+    transition-delay: calc(var(--d, 0) * 80ms);
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
   *,
   *::before,
   *::after {
@@ -448,6 +555,13 @@ html.js .no-js-only {
 .ink-art .gold { fill: var(--gold); stroke: none; }
 .ink-art .dot { fill: var(--ink); stroke: none; }
 .ink-art .hl { fill: var(--ink-muted); stroke: none; }
+
+/* Rows in a list reveal one after another. */
+:is(ul, ol) > [data-reveal]:nth-child(2) { --d: 1; }
+:is(ul, ol) > [data-reveal]:nth-child(3) { --d: 2; }
+:is(ul, ol) > [data-reveal]:nth-child(4) { --d: 3; }
+:is(ul, ol) > [data-reveal]:nth-child(5) { --d: 4; }
+:is(ul, ol) > [data-reveal]:nth-child(n + 6) { --d: 5; }
 
 /* A heading followed directly by a ruled list: let the list's rule do the work. */
 .section-heading:has(+ .price-list) {

@@ -13,7 +13,7 @@ const { name, outcome, price, href, linkLabel, note, headingLevel = 'h3', season
 const H = headingLevel;
 const isQuote = price === 'Quote';
 ---
-<li class="service-row" data-seasonal={seasonal ? '' : undefined}>
+<li class="service-row" data-reveal data-seasonal={seasonal ? '' : undefined}>
   <H class="name">{name}</H>
   <p class="outcome">{outcome}{note && <span class="note"> {note}</span>}</p>
   <p class="price">

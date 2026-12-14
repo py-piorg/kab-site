@@ -1,0 +1,109 @@
+---
+/**
+ * A closed service program tied with a clay ribbon, resting beside an olive branch.
+ * Engraved in the same hand as Fig. 01. Used in the homepage's seasonal band.
+ */
+interface Props { class?: string }
+const { class: cls } = Astro.props;
+
+const r2 = (n: number) => Math.round(n * 100) / 100;
+// Olive branch: leaves in alternating pairs along a gentle curve.
+const stem = 'M14 128 C 70 118, 128 104, 186 92 S 240 78, 262 74';
+const leafAt: [number, number, number, number][] = [
+  [34, 124, -40, 34], [44, 122, 28, 30], [70, 117, -52, 36], [84, 114, 22, 34], [108, 109, -48, 36], [122, 106, 30, 32],
+  [146, 100, -56, 34], [160, 97, 24, 32], [184, 92, -50, 32], [198, 89, 32, 30], [222, 83, -58, 28], [236, 80, 18, 26],
+  [256, 75, -30, 22],
+];
+const leaf = ([x, y, ang, L]: [number, number, number, number], i: number) => {
+  const W = r2(L * 0.24);
+  const hatch = [0.3, 0.45, 0.6, 0.75].map((t) => `M${r2(L * t)} ${r2(W * 0.15)} L${r2(L * t + 3)} ${r2(W * 0.85)}`).join(' ');
+  return `<g transform="translate(${x} ${y}) rotate(${ang})" style="--i:${i}">
+    <path class="olive" d="M0 0 C${r2(L * 0.3)} ${-W} ${r2(L * 0.7)} ${-W} ${L} 0 C${r2(L * 0.7)} ${W} ${r2(L * 0.3)} ${W} 0 0Z"/>
+    <path class="fine" d="M1 0 Q${r2(L * 0.5)} ${r2(-W * 0.15)} ${r2(L * 0.92)} 0 ${hatch}"/>
+  </g>`;
+};
+---
+<svg class:list={['ink-art', 'bow-art', cls]} viewBox="0 0 470 170" aria-hidden="true" focusable="false">
+  <!-- Olive branch -->
+  <g class="branch">
+    <path class="i" d={stem}></path>
+    <path class="i" d="M108 109 C 112 120, 116 128, 124 134"></path>
+    <g set:html={leafAt.map(leaf).join('')}></g>
+    <g class="dot"><ellipse cx="126" cy="136" rx="4" ry="5" transform="rotate(-30 126 136)"></ellipse></g>
+  </g>
+
+  <!-- The program, lying at an angle -->
+  <g class="book" transform="rotate(-20 330 92)">
+    <!-- page block and back cover -->
+    <path class="i-p" d="M268 40 L392 40 L398 46 L398 152 L274 152 L268 146 Z"></path>
+    <path class="fine" d="M392 44 L396 48 L396 150 M390 46 L394 50 L394 148"></path>
+    <path class="fine" d="M272 148 L394 148 M270 145 L392 145"></path>
+    <!-- cover -->
+    <rect class="i-f" x="262" y="32" width="130" height="114" rx="3"></rect>
+    <rect class="fine" x="270" y="40" width="114" height="98" rx="1.5"></rect>
+    <!-- star -->
+    <g transform="translate(327 66)">
+      <path class="i" d="M0 -14 L0 14 M-14 0 L14 0"></path>
+      <path class="fine" d="M-8 -8 L8 8 M-8 8 L8 -8"></path>
+      <circle class="dot" r="1.8"></circle>
+    </g>
+    <!-- title lines -->
+    <path class="i" d="M300 92 L354 92"></path>
+    <path class="fine" d="M306 100 L348 100 M312 107 L342 107"></path>
+    <!-- ribbon round the cover -->
+    <path class="ribbon" d="M262 118 L392 118 L392 127 L262 127 Z"></path>
+    <path class="ribbon-line" d="M262 120.5 L392 120.5 M262 124.5 L392 124.5"></path>
+  </g>
+
+  <!-- Bow, drawn upright on top -->
+  <g class="bow"><g transform="translate(352 126)">
+    <path class="ribbon" d="M0 0 C -14 -22, -44 -22, -40 -4 C -38 8, -16 6, 0 0 Z"></path>
+    <path class="ribbon" d="M0 0 C 12 -26, 44 -26, 42 -8 C 40 6, 16 6, 0 0 Z"></path>
+    <path class="ribbon-line" d="M-6 -3 C -16 -14, -32 -14, -34 -6 M6 -3 C 16 -16, 34 -18, 36 -9"></path>
+    <path class="ribbon tail" d="M-2 2 C -10 18, -20 30, -30 42 L -22 44 L -18 38 C -10 26, -2 14, 3 4 Z"></path>
+    <path class="ribbon tail" d="M3 2 C 18 14, 34 22, 62 26 L 60 34 L 66 34 C 38 30, 16 20, 0 6 Z"></path>
+    <ellipse class="ribbon knot" cx="1" cy="1" rx="7" ry="6"></ellipse>
+  </g></g>
+</svg>
+
+<style>
+  .bow-art :global(.olive) {
+    fill: #7d8873;
+    fill-opacity: 0.5;
+    stroke: var(--ink);
+    stroke-width: 1;
+  }
+  .bow-art .ribbon {
+    fill: var(--clay);
+    stroke: var(--clay-deep);
+    stroke-width: 1;
+  }
+  .bow-art .ribbon-line {
+    fill: none;
+    stroke: var(--clay-deep);
+    stroke-width: 0.6;
+    opacity: 0.7;
+  }
+  .bow-art .knot {
+    fill: #b85a3e;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .bow-art .bow {
+      transform-box: view-box;
+      transform-origin: 352px 126px;
+      transition: transform 600ms var(--ease-out);
+    }
+    .bow-art .branch {
+      transform-box: view-box;
+      transform-origin: 262px 74px;
+      transition: transform 900ms var(--ease-out);
+    }
+    :global(a:hover) .bow-art .bow,
+    :global(.season-band:hover) .bow-art .bow {
+      transform: rotate(-4deg) scale(1.04);
+    }
+    :global(.season-band:hover) .bow-art .branch {
+      transform: rotate(-2.5deg);
+    }
+  }
+</style>

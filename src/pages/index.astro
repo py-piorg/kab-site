@@ -1,7 +1,7 @@
 ---
 import PageShell from '../layouts/PageShell.astro';
 import LensArt from '../components/art/LensArt.astro';
-import ProgramArt from '../components/art/ProgramArt.astro';
+import ProgramBowArt from '../components/art/ProgramBowArt.astro';
 import SectionHeading from '../components/SectionHeading.astro';
 import ProjectPreview from '../components/ProjectPreview.astro';
 import ServiceRow from '../components/ServiceRow.astro';
@@ -17,17 +17,19 @@ const homeServices = webServices.filter((s) => s.id !== 'build');
 <PageShell title={site.name} description={site.description} og="home">
   <section class="hero container" aria-labelledby="hero-title">
     <div class="hero-text">
-      <p class="kicker">{site.location}</p>
+      <p class="kicker kicker--dot rise" style="--d:0">{site.location}</p>
       <h1 class="display" id="hero-title">
-        I build websites, <br class="br" />robots and tools <br class="br" />for <em class="accent">seeing clearly.</em>
+        <span class="line rise" style="--d:1">I build websites,</span>
+        <span class="line rise" style="--d:2">robots and tools for</span>
+        <span class="line rise" style="--d:3"><em class="accent">seeing clearly.</em></span>
       </h1>
-      <p class="lead intro">
+      <p class="lead intro rise" style="--d:4">
         I’m Kwabena. I build websites for small businesses, lead programming and electrical work on a robotics team, and
         study how computers interpret images of the eye.
       </p>
-      <div class="actions">
-        <a class="btn" href="#work">See selected work</a>
-        <a class="link-arrow" href="/contact">Start a project <span class="arrow" aria-hidden="true">→</span></a>
+      <div class="actions rise" style="--d:5">
+        <a class="btn btn--hero" href="#work">See selected work <span class="arrow arrow--down" aria-hidden="true">↓</span></a>
+        <a class="link-arrow" href="/contact">Start a project <span class="arrow" aria-hidden="true">↗</span></a>
       </div>
     </div>
     <div class="hero-art">
@@ -38,11 +40,11 @@ const homeServices = webServices.filter((s) => s.id !== 'build');
   {
     seasonal && (
       <aside class="container season-line" data-seasonal aria-label="Seasonal offer">
-        <div class="season-inner">
-          <ProgramArt class="season-art" decorative />
-          <p>
+        <div class="season-band rise" style="--d:6">
+          <ProgramBowArt class="season-art" />
+          <p class="season-text">
             <a href="/christmas">
-              Planning a Christmas service? See the ${christmasSeason.packagePrice} media package&nbsp;<span aria-hidden="true">→</span>
+              Planning a Christmas service? See the ${christmasSeason.packagePrice}&nbsp;media&nbsp;package&nbsp;<span class="arrow" aria-hidden="true">↗</span>
             </a>
           </p>
         </div>
@@ -52,10 +54,10 @@ const homeServices = webServices.filter((s) => s.id !== 'build');
 
   <section class="section container" id="work" aria-labelledby="work-title">
     <SectionHeading title="Selected work" id="work-title" link={{ href: '/work', label: 'All projects' }} />
-    <ProjectPreview project={featured} variant="feature" figLabel="Fig. 02" />
+    <div data-reveal><ProjectPreview project={featured} variant="feature" figLabel="Fig. 02" /></div>
     <div class="grid secondary">
-      <div class="sec-a"><ProjectPreview project={secondary[0]!} figLabel="Fig. 03" /></div>
-      <div class="sec-b"><ProjectPreview project={secondary[1]!} figLabel="Fig. 04" /></div>
+      <div class="sec-a" data-reveal><ProjectPreview project={secondary[0]!} figLabel="Fig. 03" /></div>
+      <div class="sec-b" data-reveal style="--d:2"><ProjectPreview project={secondary[1]!} figLabel="Fig. 04" /></div>
     </div>
   </section>
 
@@ -78,8 +80,8 @@ const homeServices = webServices.filter((s) => s.id !== 'build');
 
   <section class="section container about" aria-labelledby="about-title">
     <div class="grid">
-      <h2 class="h2 about-title" id="about-title">Who you’ll be working with</h2>
-      <div class="about-text prose">
+      <h2 class="h2 about-title" id="about-title" data-reveal>Who you’ll be working with</h2>
+      <div class="about-text prose" data-reveal style="--d:1">
         <p>
           Most of what I’ve learned came from following a problem until it gave up its cause. I once traced a contact form that
           had gone silent, through the browser and the server, to a few missing lines of configuration. On a competition
@@ -89,7 +91,7 @@ const homeServices = webServices.filter((s) => s.id !== 'build');
         <p>You’ll talk with me directly, from the first email to the finished work.</p>
         <p class="ask">What are you working on?</p>
         <p>
-          <a class="link-arrow" href="/contact">Ask about a project <span class="arrow" aria-hidden="true">→</span></a>
+          <a class="link-arrow" href="/contact">Ask about a project <span class="arrow" aria-hidden="true">↗</span></a>
           <span class="muted or">or email <a href={`mailto:${site.email}`}>{site.email}</a></span>
         </p>
       </div>
@@ -100,50 +102,107 @@ const homeServices = webServices.filter((s) => s.id !== 'build');
 <style>
   .hero {
     display: grid;
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    column-gap: var(--gutter);
+    grid-template-columns: minmax(0, 1.14fr) minmax(0, 1fr);
+    column-gap: clamp(8px, 2vw, 32px);
     align-items: center;
-    padding-top: clamp(36px, 5vw, 72px);
-    padding-bottom: clamp(32px, 4vw, 56px);
+    padding-top: clamp(40px, 5vw, 64px);
+    padding-bottom: clamp(36px, 4.5vw, 64px);
   }
   .hero-text {
-    grid-column: 1 / span 7;
     display: grid;
-    gap: 24px;
+    gap: 26px;
+    align-content: center;
   }
   .hero-text .display {
-    margin-top: -4px;
+    margin-top: -2px;
+  }
+  .display .line {
+    display: block;
+  }
+  @media (min-width: 900px) {
+    .hero .display {
+      font-size: min(var(--step-display), 5.05vw);
+    }
+    .display .line {
+      white-space: nowrap;
+    }
   }
   .intro {
-    max-width: 34em;
-    color: var(--ink-muted);
+    max-width: 31em;
+    color: #3b3b36;
+    margin-top: 4px;
   }
   .actions {
-    margin-top: 8px;
+    margin-top: 14px;
+    gap: 14px 34px;
+  }
+  .btn--hero {
+    min-height: 56px;
+    padding: 0 26px;
+    font-size: 1.125rem;
+  }
+  .hero .link-arrow {
+    font-size: 1.125rem;
+    text-decoration-color: var(--ink);
+    text-underline-offset: 0.3em;
   }
   .hero-art {
-    grid-column: 8 / -1;
-    max-width: 560px;
-    justify-self: end;
-    width: 100%;
+    width: auto;
+    margin-left: -3vw;
+    margin-right: calc(var(--edge) * -0.7);
   }
   .season-line {
-    padding-bottom: 8px;
+    padding-bottom: clamp(24px, 4vw, 48px);
   }
-  .season-inner {
+  .season-band {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(200px, 440px) auto;
+    align-items: center;
+    gap: clamp(20px, 3vw, 40px);
+    padding: 10px clamp(20px, 3vw, 40px) 10px clamp(16px, 4vw, 64px);
+    background: #f3ece0;
+    border-radius: 3px;
+    transition:
+      background-color 400ms var(--ease-out),
+      box-shadow 400ms var(--ease-out);
+  }
+  .season-band:hover {
+    background: #f0e6d6;
+    box-shadow: 0 14px 30px -26px rgba(32, 32, 29, 0.6);
+  }
+  .season-band :global(.season-art) {
+    width: 100%;
+    margin-block: -6px;
+  }
+  .season-text {
+    padding-left: clamp(20px, 3vw, 40px);
+    border-left: 1px solid var(--rule-strong);
+    min-height: 60px;
     display: flex;
     align-items: center;
-    gap: 16px;
-    padding: 14px 0;
-    border-top: 1px solid var(--hairline);
-    border-bottom: 1px solid var(--hairline);
   }
-  .season-inner :global(.season-art) {
-    width: 64px;
-    flex: none;
+  .season-text a {
+    font-family: var(--serif);
+    font-size: clamp(1.35rem, 1rem + 1.1vw, 2.125rem);
+    font-weight: 560;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    font-variation-settings: 'opsz' 24;
+    color: var(--ink);
+    text-decoration: none;
   }
-  .season-inner a {
-    font-weight: 500;
+  .season-text a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  .season-text a:hover {
+    color: var(--clay-deep);
+  }
+  .season-text .arrow {
+    width: 0.7em;
+    height: 0.7em;
   }
   .secondary {
     margin-top: clamp(56px, 7vw, 104px);
@@ -184,14 +243,26 @@ const homeServices = webServices.filter((s) => s.id !== 'build');
     font-size: var(--step-small);
   }
 
-  @media (max-width: 1100px) {
-    .br {
-      display: none;
-    }
-  }
   @media (max-width: 899px) {
-    .hero-text,
-    .hero-art,
+    .hero {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .hero-art {
+      margin: 0;
+      width: 100%;
+    }
+    .season-band {
+      grid-template-columns: minmax(0, 1fr);
+      padding: 8px 20px 22px;
+    }
+    .season-band :global(.season-art) {
+      max-width: 360px;
+    }
+    .season-text {
+      border-left: 0;
+      border-top: 1px solid var(--rule-strong);
+      padding: 16px 0 0;
+    }
     .sec-a,
     .sec-b,
     .about-title,
@@ -200,8 +271,8 @@ const homeServices = webServices.filter((s) => s.id !== 'build');
     }
     .hero-art {
       justify-self: center;
-      max-width: 480px;
-      margin-top: 40px;
+      max-width: 600px;
+      margin-top: 24px;
     }
     .sec-b {
       margin-top: 0;

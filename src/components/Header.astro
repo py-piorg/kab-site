@@ -25,7 +25,7 @@ const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`)
           ))
         }
         <li class="menu-cta">
-          <a class="btn btn--small" href="/contact" aria-current={isCurrent('/contact') ? 'page' : undefined}>Start a project</a>
+          <a class="btn btn--small" href="/contact" aria-current={isCurrent('/contact') ? 'page' : undefined}>Start a project <span class="arrow" aria-hidden="true">↗</span></a>
         </li>
       </ul>
     </nav>
@@ -37,20 +37,30 @@ const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`)
     position: relative;
     z-index: 20;
     background: var(--paper);
-    border-bottom: 1px solid var(--hairline);
   }
   .bar {
+    position: relative;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 24px;
     min-height: var(--header-h);
   }
+  .bar::after {
+    content: '';
+    position: absolute;
+    left: var(--edge);
+    right: var(--edge);
+    bottom: 0;
+    border-bottom: 1px solid var(--rule-strong);
+    opacity: 0.6;
+  }
   .signature {
     font-family: var(--serif);
-    font-size: 1.25rem;
-    font-weight: 480;
+    font-size: clamp(1.3rem, 1.1rem + 0.7vw, 1.75rem);
+    font-weight: 700;
     letter-spacing: -0.015em;
+    font-variation-settings: 'opsz' 24;
     color: var(--ink);
     text-decoration: none;
     white-space: nowrap;
@@ -74,30 +84,42 @@ const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`)
     display: inline-flex;
     align-items: center;
     min-height: 44px;
-    padding: 0 12px;
-    font-size: 1rem;
-    font-weight: 450;
+    padding: 0 18px;
+    font-size: 1.0625rem;
+    font-weight: 430;
     color: var(--ink);
     text-decoration: none;
     border-radius: 5px;
+    background: linear-gradient(currentColor, currentColor) no-repeat 50% calc(100% - 8px) / 0 1px;
+    transition:
+      color var(--t-fast) var(--ease),
+      background-size 320ms var(--ease-out);
   }
   .menu a:not(.btn):hover {
     color: var(--clay-deep);
+    background-size: calc(100% - 36px) 1px;
   }
   .menu a[aria-current='page']:not(.btn) {
     color: var(--clay-deep);
-    text-decoration: underline;
-    text-underline-offset: 0.4em;
-    text-decoration-thickness: 1px;
+    background-size: calc(100% - 36px) 1px;
   }
   .menu-cta {
-    margin-left: 12px;
+    margin-left: 18px;
+  }
+  .menu-cta .btn {
+    min-height: 42px;
+    padding: 0 16px;
+    font-size: 1rem;
   }
   .menu-btn {
     display: none;
   }
 
   @media (max-width: 899px) {
+    .bar::after {
+      left: 0;
+      right: 0;
+    }
     .menu-btn {
       display: inline-flex;
       align-items: center;
@@ -163,6 +185,7 @@ const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`)
       min-height: 52px;
       padding: 0;
       font-size: 1.125rem;
+      background: none;
     }
     .menu-cta {
       margin: 16px 0 0;

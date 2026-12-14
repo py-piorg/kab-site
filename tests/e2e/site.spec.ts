@@ -201,11 +201,37 @@ test.describe('interactions', () => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/');
     const btn = page.getByRole('button', { name: 'Assemble lens' });
-    const ring = page.locator('[data-plane="ring"]').first();
-    const before = await ring.getAttribute('transform');
+    const barrel = page.locator('[data-part="barrel"]').first();
+    const before = await barrel.getAttribute('transform');
     await btn.click();
     await expect(page.getByRole('button', { name: 'Explode view' })).toBeVisible();
-    expect(await ring.getAttribute('transform')).not.toBe(before); // immediate, no animation wait
+    expect(await barrel.getAttribute('transform')).not.toBe(before); // immediate, no animation wait
+  });
+  test('lens assembles with motion, seats the parts and explodes again', async ({ page }) => {
+    await page.goto('/');
+    const parts = ['barrel', 'aperture', 'glass'].map((n) => page.locator(`[data-part="${n}"]`).first());
+    const start = await Promise.all(parts.map((p) => p.getAttribute('transform')));
+    await page.getByRole('button', { name: 'Assemble lens' }).click();
+    await page.waitForTimeout(350);
+    const mid = await parts[0]!.getAttribute('transform');
+    await page.waitForTimeout(1200);
+    const end = await Promise.all(parts.map((p) => p.getAttribute('transform')));
+    expect(end).toEqual(['translate(-193 0)', 'translate(-25 0)', 'translate(-9 0)']);
+    expect(mid).not.toBe(start[0]);
+    expect(mid).not.toBe(end[0]); // seen part-way, so it moved rather than jumped
+    await page.getByRole('button', { name: 'Explode view' }).click();
+    await page.waitForTimeout(1500);
+    expect(await Promise.all(parts.map((p) => p.getAttribute('transform')))).toEqual(start);
+  });
+  test('scroll reveals never leave content hidden', async ({ page }) => {
+    await page.goto('/');
+    for (let y = 0; y < 8000; y += 500) {
+      await page.mouse.wheel(0, 500);
+      await page.waitForTimeout(60);
+    }
+    await page.waitForTimeout(1200);
+    const hidden = await page.locator('[data-reveal]:not(.is-in)').count();
+    expect(hidden).toBe(0);
   });
   test('the lens art never blocks clicks', async ({ page }) => {
     await page.goto('/');

@@ -9,7 +9,7 @@ interface Props {
 const { title, id, level = 'h2', kicker, link } = Astro.props;
 const Tag = level;
 ---
-<div class="section-heading">
+<div class="section-heading" data-reveal>
   <div>
     {kicker && <p class="kicker">{kicker}</p>}
     <Tag class={level === 'h2' ? 'h2' : 'h3'} id={id}>{title}</Tag>

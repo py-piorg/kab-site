@@ -1,173 +1,285 @@
 ---
 /**
  * Fig. 01 — A change of focus.
- * An exploded camera lens drawn like a margin sketch: a metal ring, an aperture,
- * and an image plane where a small botanical study comes into focus.
+ * An engraved, exploded camera lens on a rising optical axis: a ribbed barrel with a
+ * distance scale, a six-blade clay iris in a bolted ring, and a pale blue glass element
+ * etched with a botanical study. Each part is its own SVG layer; the script slides
+ * them together along the axis and stops the iris down.
  */
-import { ANGLE, SQUASH, RADIUS, STATES, frame, apertureBlades, fmt, r2 } from '../../lib/lens';
+import {
+  PARTS, POSITIONS, ASSEMBLE_SHIFT, AXIS_DEG, ORIGIN, IRIS,
+  ep, rightArc, sidePath, apertureBlades, partBounds, toView, r2,
+} from '../../lib/lens';
 
 interface Props {
-  /** Show the caption and the Explode/Assemble control. */
+  /** Show the caption and the Assemble/Explode control. */
   interactive?: boolean;
   id?: string;
 }
 const { interactive = true, id = 'fig-lens' } = Astro.props;
 
-const f = frame(STATES.exploded.ring, STATES.exploded.image);
-const rot = `rotate(${r2(ANGLE)})`;
-const sq = `scale(1 ${SQUASH})`;
-const { blades, opening } = apertureBlades();
+// ---------- View box: everything the drawing can occupy, exploded or assembled ----------
+const AXIS_FROM = POSITIONS.barrel - 120;
+const AXIS_TO = POSITIONS.glass + PARTS.glass.depth + 150;
+const boxes = (['barrel', 'aperture', 'glass'] as const).flatMap((n) => [partBounds(n), partBounds(n, ASSEMBLE_SHIFT[n])]);
+const axisEnds = [toView([AXIS_FROM, 0]), toView([AXIS_TO, 0])];
+const minX = Math.min(...boxes.map((b) => b.minX), ...axisEnds.map((p) => p[0])) - 8;
+const maxX = Math.max(...boxes.map((b) => b.maxX), ...axisEnds.map((p) => p[0])) + 8;
+const minY = Math.min(...boxes.map((b) => b.minY)) - 14;
+const maxY = Math.max(...boxes.map((b) => b.maxY)) + 14;
+const viewBox = `${r2(minX)} ${r2(minY)} ${r2(maxX - minX)} ${r2(maxY - minY)}`;
 
-// Ring ticks: a measured arc on the front face.
-const ticks = Array.from({ length: 13 }, (_, i) => {
-  const deg = 96 + i * 6;
-  const a = (deg * Math.PI) / 180;
-  const long = i % 4 === 0;
-  const r1 = RADIUS.ring - (long ? 8 : 5);
-  const r2v = RADIUS.ring - 1;
-  return `M${r2(r1 * Math.cos(a))} ${r2(r1 * Math.sin(a))} L${r2(r2v * Math.cos(a))} ${r2(r2v * Math.sin(a))}`;
-}).join(' ');
-
-const screw = (deg: number, r: number) => {
-  const a = (deg * Math.PI) / 180;
-  return { x: r2(r * Math.cos(a)), y: r2(r * Math.sin(a)), slot: deg + 35 };
+const line = (a: [number, number], b: [number, number]) => `M${a[0]} ${a[1]} L${b[0]} ${b[1]}`;
+const circlePath = (r: number, sweep = 0) =>
+  `M${r} 0 A${r} ${r} 0 1 ${sweep} ${-r} 0 A${r} ${r} 0 1 ${sweep} ${r} 0 Z`;
+const annulus = (outer: number, inner: number) => `${circlePath(outer)} ${circlePath(inner, 1)}`;
+const range = (from: number, to: number, step: number) => {
+  const out: number[] = [];
+  for (let v = from; v <= to + 1e-9; v += step) out.push(r2(v));
+  return out;
 };
-const screws = [screw(28, RADIUS.ring - 13), screw(212, RADIUS.ring - 13)];
-const inner = RADIUS.ring - 24;
-const ringPath = `M${RADIUS.ring} 0 A${RADIUS.ring} ${RADIUS.ring} 0 1 0 ${-RADIUS.ring} 0 A${RADIUS.ring} ${RADIUS.ring} 0 1 0 ${RADIUS.ring} 0 Z M${inner} 0 A${inner} ${inner} 0 1 1 ${-inner} 0 A${inner} ${inner} 0 1 1 ${inner} 0 Z`;
 
-// Botanical study, drawn upright in screen space and clipped to the image plane.
-const leaf = (x: number, y: number, deg: number, l = 15, w = 5.5) =>
-  `<path transform="translate(${x} ${y}) rotate(${deg})" d="M0 0 Q${l / 2} ${-w} ${l} 0 Q${l / 2} ${w} 0 0Z"/>`;
+// ---------- Barrel ----------
+const B = PARTS.barrel;
+const BORE = 112;
+const bands = { lip: [0, 16], knurl: [24, 100], scale: [108, 146], rear: [146, B.depth] } as const;
+/** A line along the barrel's surface at angle deg, from axial x0 to x1. */
+const along = (deg: number, x0: number, x1: number, R: number = B.R, f: number = B.f) => line(ep(x0, R, f, deg), ep(x1, R, f, deg));
+
+const ribs = range(-86, 86, 3.6).map((deg) => ({
+  d: along(deg, bands.knurl[0], bands.knurl[1]),
+  // Darker toward the underside, where the light falls away.
+  o: r2(0.4 + 0.6 * ((Math.sin((deg * Math.PI) / 180) + 1) / 2)),
+}));
+const shade = (x0: number, x1: number) =>
+  [...range(46, 86, 5), ...range(-86, -74, 6)].map((deg) => along(deg, x0, x1)).join(' ');
+const barrelShade = [shade(...bands.lip), shade(bands.scale[0], bands.scale[1]), shade(...bands.rear)].join(' ');
+const grooves = [bands.lip[1], bands.knurl[0], bands.knurl[1], bands.scale[0], bands.scale[1]].map((x) => rightArc(x, B.R, B.f)).join(' ');
+const grooveInner = [bands.lip[1] + 4, bands.knurl[1] + 4].map((x) => rightArc(x, B.R - 3, B.f)).join(' ');
+
+const scaleTicks = range(-66, 54, 6).map((deg, i) => along(deg, bands.scale[0] + 3, bands.scale[0] + (i % 3 === 0 ? 16 : 9))).join(' ');
+const scaleNums = [
+  { deg: -60, t: '∞' }, { deg: -42, t: '10' }, { deg: -24, t: '5' }, { deg: -6, t: '3' }, { deg: 12, t: '2' }, { deg: 30, t: '1.5' }, { deg: 48, t: '1' },
+].map((n) => {
+  const [x, y] = ep(bands.scale[0] + 26, B.R, B.f, n.deg);
+  return { ...n, x, y, s: r2(Math.max(0.45, Math.cos((n.deg * Math.PI) / 180))) };
+});
+const indexMark = along(-8, bands.rear[0] + 3, bands.rear[1] - 3);
+const barrelScrews = [{ deg: -30, x: bands.rear[0] + 10 }, { deg: 34, x: bands.lip[0] + 8 }].map((s) => {
+  const [x, y] = ep(s.x, B.R, B.f, s.deg);
+  return { x, y, rx: r2(3.6 * Math.max(0.5, Math.cos((s.deg * Math.PI) / 180))) };
+});
+// Inner steps of the bore, deeper ones shifted along the axis.
+const boreSteps = range(0, 7, 1).map((k) => ({ x: 4 + k * 9, r: BORE - 1 - k * 2.4, heavy: k % 3 === 0 }));
+const boreGlints = range(150, 210, 10).map((deg) => along(deg, 2, 70, BORE - 2)).join(' ');
+
+// ---------- Aperture ----------
+const A = PARTS.aperture;
+const IRIS_R = 117;
+const { blades, opening } = apertureBlades(IRIS.exploded, IRIS_R);
+const bolts = range(0, 9, 1).map((i) => {
+  const a = ((i * 36 + 18) * Math.PI) / 180;
+  return { x: r2(126.5 * Math.cos(a)), y: r2(126.5 * Math.sin(a)) };
+});
+const apSide = range(-84, 84, 7).map((deg) => along(deg, 0, A.depth, A.R, A.f)).join(' ');
+const knobs = [196, -14].map((deg) => {
+  const a = (deg * Math.PI) / 180;
+  return { x: r2((A.R + 6) * Math.cos(a)), y: r2((A.R + 6) * Math.sin(a)) };
+});
+
+// ---------- Glass ----------
+const G = PARTS.glass;
+const glassSide = range(-86, 86, 4.5).map((deg) => along(deg, 0, G.depth, G.R, G.f)).join(' ');
+
+/** Etched botanical study, drawn in the glass's own circle space. */
+const leaf = (x: number, y: number, ang: number, L: number, W: number) => {
+  const veins = [0.3, 0.5, 0.7]
+    .map((t) => `M${r2(L * t)} 0 L${r2(L * t + L * 0.14)} ${r2(-W * 0.72)} M${r2(L * t)} 0 L${r2(L * t + L * 0.14)} ${r2(W * 0.72)}`)
+    .join(' ');
+  const hatch = [0.22, 0.38, 0.54, 0.7]
+    .map((t) => `M${r2(L * t)} ${r2(W * 0.18)} L${r2(L * t + L * 0.06)} ${r2(W * 0.78)}`)
+    .join(' ');
+  return `<g transform="translate(${x} ${y}) rotate(${ang})">
+    <path class="leaf" d="M0 0 C${r2(L * 0.28)} ${r2(-W)} ${r2(L * 0.72)} ${r2(-W)} ${L} 0 C${r2(L * 0.72)} ${W} ${r2(L * 0.28)} ${W} 0 0Z"/>
+    <path class="vein" d="M0 0 Q${r2(L * 0.5)} ${r2(-W * 0.12)} ${r2(L * 0.94)} 0 ${veins}"/>
+    <path class="leaf-hatch" d="${hatch}"/>
+  </g>`;
+};
+const flower = (x: number, y: number, s = 1) =>
+  `<g class="flower" transform="translate(${x} ${y}) scale(${s})">${[0, 72, 144, 216, 288]
+    .map((a) => `<ellipse rx="2.6" ry="5" transform="rotate(${a}) translate(0 -4.6)"/>`)
+    .join('')}<circle class="pistil" r="1.8"/></g>`;
+const leaves: [number, number, number, number, number][] = [
+  [9, 78, -152, 30, 9], [11, 66, -24, 32, 10], [1, -2, -166, 28, 9], [4, -40, -22, 30, 9.5], [7, -92, -158, 24, 8],
+  [-20, -35, -122, 26, 8], [-34, -47, -196, 24, 8], [21, 1, -72, 25, 8], [36, -9, 8, 28, 9], [-14, 45, 112, 24, 8],
+  [-32, 39, 168, 26, 8.5], [28, -73, -82, 22, 7], [3, 22, 20, 22, 7],
+];
 const plant = `
-  <path class="stem" d="M7 56 C 5 34, -2 12, 0 -8 S 2 -40, -4 -58"/>
-  <path class="stem fine" d="M1 2 C 10 -6, 18 -12, 26 -24"/>
-  <path class="stem fine" d="M0 -18 C -10 -24, -17 -30, -24 -42"/>
-  <path class="stem fine" d="M3 26 C -6 20, -14 18, -24 12"/>
-  <path class="stem fine" d="M18 -12 C 22 -10, 27 -9, 31 -11"/>
-  <g class="leaves">
-    ${leaf(26, -24, -58)}${leaf(18, -12, -14, 13, 4.6)}${leaf(-24, -42, -122)}${leaf(-13, -27, -150, 12, 4.4)}
-    ${leaf(-24, 12, -168, 14, 5)}${leaf(-4, -58, -100, 12, 4.6)}${leaf(6, 40, -18, 11, 4)}${leaf(-10, 19, -200, 11, 4)}
-  </g>
-  <circle class="seed" cx="31" cy="-12" r="1.7"/><circle class="seed" cx="-27" cy="-46" r="1.4"/><circle class="seed" cx="-6" cy="-62" r="1.5"/>
+  <path class="stem" d="M15 112 C 9 64, -4 22, 2 -20 S 14 -78, 4 -110"/>
+  <path class="stem fine" d="M2 -20 C -14 -30, -30 -42, -46 -60"/>
+  <path class="stem fine" d="M-1 10 C 18 2, 36 -8, 54 -24"/>
+  <path class="stem fine" d="M8 50 C -10 46, -30 40, -52 26"/>
+  <path class="stem fine" d="M7 -58 C 20 -66, 34 -76, 48 -86"/>
+  ${leaves.map((l) => leaf(...l)).join('')}
+  ${flower(-47, -62)}${flower(4, -112, 0.9)}${flower(49, -87, 0.85)}${flower(55, -25, 0.8)}
+  <g class="bud"><circle cx="-53" cy="25" r="3"/><circle cx="-58" cy="31" r="2.2"/><circle cx="18" cy="-84" r="2.4"/></g>
 `;
+const glints = [
+  `M${ep(0, 108, 1, 196)[0]} ${ep(0, 108, 1, 196)[1]} A108 108 0 0 1 ${ep(0, 108, 1, 236)[0]} ${ep(0, 108, 1, 236)[1]}`,
+  `M${ep(0, 108, 1, 246)[0]} ${ep(0, 108, 1, 246)[1]} A108 108 0 0 1 ${ep(0, 108, 1, 256)[0]} ${ep(0, 108, 1, 256)[1]}`,
+];
+
+const at = (name: keyof typeof POSITIONS) => `translate(${POSITIONS[name]} 0)`;
+const sq = (f: number) => `scale(${f} 1)`;
+const axisD = line([AXIS_FROM, 0], [AXIS_TO, 0]);
 ---
 <figure class="lens-figure" id={id} data-lens>
   <svg
     class="lens"
-    viewBox="0 0 600 530"
+    viewBox={viewBox}
     role="img"
     aria-labelledby={`${id}-title ${id}-desc`}
     focusable="false"
   >
     <title id={`${id}-title`}>A change of focus</title>
-    <desc id={`${id}-desc`}>
-      Ink drawing of an exploded camera lens along a rising optical axis: a metal ring with measured ticks and two screws,
-      an aperture of six curved blades around a warm clay opening, and a pale blue image plane holding a small branching plant.
+    <desc id={`${id}-desc`} data-lens-desc>
+      Engraved drawing of an exploded camera lens along a rising optical axis: a ribbed metal barrel with a distance scale,
+      a bolted ring holding six clay-colored iris blades, and a pale blue glass element etched with a flowering branch.
     </desc>
     <defs>
-      <clipPath id={`${id}-plane-clip`}>
-        <ellipse cx="0" cy="0" rx={RADIUS.image - 3} ry={(RADIUS.image - 3) * SQUASH} transform={rot}></ellipse>
-      </clipPath>
-      <pattern id={`${id}-hatch`} width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(-30)">
-        <line x1="0" y1="0" x2="0" y2="5" class="hatch-line"></line>
+      <clipPath id={`${id}-bore`}><ellipse rx={r2(BORE * B.f)} ry={BORE}></ellipse></clipPath>
+      <clipPath id={`${id}-etch`}><circle r="121"></circle></clipPath>
+      <pattern id={`${id}-hatch`} width="4.2" height="4.2" patternUnits="userSpaceOnUse" patternTransform="rotate(32)">
+        <line x1="0" y1="0" x2="0" y2="4.2" class="hatch-line"></line>
       </pattern>
+      <linearGradient id={`${id}-bore-fill`} x1="0" x2="1" y1="0" y2="0">
+        <stop offset="0" stop-color="#d9d4c5"></stop>
+        <stop offset="0.7" stop-color="#ebe7dc"></stop>
+        <stop offset="1" stop-color="#f3f0e8"></stop>
+      </linearGradient>
+      <linearGradient id={`${id}-glass-fill`} x1="0" x2="1" y1="0" y2="1">
+        <stop offset="0" stop-color="#c9d4e2"></stop>
+        <stop offset="1" stop-color="#a6b6cb"></stop>
+      </linearGradient>
+      <mask id={`${id}-axis-mask`} maskUnits="userSpaceOnUse" x={AXIS_FROM - 10} y="-20" width={AXIS_TO - AXIS_FROM + 20} height="40">
+        <rect class="axis-reveal" x={AXIS_FROM - 10} y="-20" width={AXIS_TO - AXIS_FROM + 20} height="40" fill="#fff"></rect>
+      </mask>
     </defs>
 
-    <!-- Construction: centerline, arcs and registration marks -->
-    <g class="construct" aria-hidden="true">
-      <path class="axis" d={`M${fmt({ x: 22, y: 499 })} L${fmt({ x: 584, y: 87 })}`}></path>
-      <path class="arc" d="M 470 393 A 205 205 0 0 1 358 487"></path>
-      <path class="arc faint" d="M 503 380 A 238 238 0 0 1 372 520"></path>
-      <path class="reg" d="M 464 404 l 12 -8 M 466 392 l 8 12"></path>
-      <path class="reg" d="M 360 480 l 0 14 M 353 487 l 14 0"></path>
-      <circle class="reg" cx="305" cy="292" r="2.2"></circle>
-    </g>
+    <g transform={`translate(${ORIGIN.x} ${ORIGIN.y}) rotate(${AXIS_DEG})`}>
+      <g class="drift">
+        <!-- Optical axis, behind every part -->
+        <path class="axis" d={axisD} mask={`url(#${id}-axis-mask)`}></path>
 
-    <!-- Dimension between ring and image plane -->
-    <g class="dimension" aria-hidden="true">
-      <path data-dim="ext1" d={f.dimension.ext1}></path>
-      <path data-dim="ext2" d={f.dimension.ext2}></path>
-      <path data-dim="line" d={f.dimension.line}></path>
-      <path data-dim="tick1" class="tick" d={f.dimension.tick1}></path>
-      <path data-dim="tick2" class="tick" d={f.dimension.tick2}></path>
-      <text data-dim="label" x={r2(f.dimension.label.x)} y={r2(f.dimension.label.y)} class="dim-label">f</text>
-    </g>
-
-    <!-- 3. Image plane (furthest) -->
-    <g class="plane plane-image" data-plane="image" transform={`translate(${fmt(f.image)})`}>
-      <g transform={rot}>
-        <path class="edge back" d={`M${-RADIUS.image} 0 L${-RADIUS.image} -7 M${RADIUS.image} 0 L${RADIUS.image} -7`}></path>
-        <g transform="translate(0 -7)"><g transform={sq}><circle class="glass back" r={RADIUS.image}></circle></g></g>
-        <g transform={sq}>
-          <circle class="glass" r={RADIUS.image}></circle>
-          <circle class="glass-inner" r={RADIUS.image - 12}></circle>
+        <!-- 3 · Glass element (furthest from the viewer) -->
+        <g class="part" data-part="glass" transform={at('glass')}>
+          <g class="intro intro-glass">
+            <path class="body" d={sidePath(G.R, G.f, G.depth)}></path>
+            <path class="rib" d={glassSide}></path>
+            <path class="edge" d={rightArc(G.depth, G.R, G.f)}></path>
+            <g transform={sq(G.f)}>
+              <circle class="glass" r={G.R} fill={`url(#${id}-glass-fill)`}></circle>
+              <path class="glass-rim" fill-rule="evenodd" d={annulus(G.R, 123)}></path>
+              <circle class="edge thin" r="123"></circle>
+              <circle class="edge faint" r="118"></circle>
+              <g class="botanical" clip-path={`url(#${id}-etch)`} set:html={plant}></g>
+              {glints.map((d, i) => <path class={`glint ${i ? 'small' : ''}`} d={d}></path>)}
+              <circle class="edge" r={G.R}></circle>
+            </g>
+          </g>
         </g>
-      </g>
-      <g clip-path={`url(#${id}-plane-clip)`}>
-        <g class="botanical ghost" data-ghost="a" transform="translate(5 -3.6)" opacity="0.34" set:html={plant}></g>
-        <g class="botanical ghost" data-ghost="b" transform="translate(-5 3.6)" opacity="0.34" set:html={plant}></g>
-        <g class="botanical" data-sharp set:html={plant}></g>
-      </g>
-      <g transform={rot}>
-        <g transform={sq}>
-          <circle class="edge" r={RADIUS.image}></circle>
-        </g>
-        <g transform="rotate(1.6) scale(1.012)"><g transform={sq}><circle class="sketch" r={RADIUS.image}></circle></g></g>
-      </g>
-    </g>
 
-    <!-- 2. Aperture (fixed at the middle of the axis) -->
-    <g class="plane plane-aperture" transform={`translate(${fmt(f.aperture)})`}>
-      <g transform={rot}>
-        <path class="edge back" d={`M${-RADIUS.aperture} 0 L${-RADIUS.aperture} -9 M${RADIUS.aperture} 0 L${RADIUS.aperture} -9`}></path>
-        <g transform="translate(0 -9)"><g transform={sq}><circle class="plate back" r={RADIUS.aperture}></circle></g></g>
-        <g transform={sq}>
-          <circle class="plate" r={RADIUS.aperture}></circle>
-          <path class="opening" d={opening}></path>
-          {blades.map((b, i) => <path class={`blade ${i % 2 ? 'alt' : ''}`} d={b}></path>)}
-          <path class="blade-shade" d={blades[2]} fill={`url(#${id}-hatch)`}></path>
-          <circle class="edge" r={RADIUS.aperture}></circle>
-          <circle class="edge thin" r={RADIUS.aperture - 9}></circle>
-        </g>
-      </g>
-    </g>
-
-    <!-- Rays converging on the focus -->
-    <g class="rays" aria-hidden="true">
-      <path data-ray="0" d={f.rays[0]}></path>
-      <path data-ray="1" d={f.rays[1]}></path>
-    </g>
-
-    <!-- 1. Front ring (nearest) -->
-    <g class="plane plane-ring" data-plane="ring" transform={`translate(${fmt(f.ring)})`}>
-      <g transform={rot}>
-        <g transform="translate(0 -14)"><g transform={sq}><path class="metal back" fill-rule="evenodd" d={ringPath}></path></g></g>
-        <path class="edge" d={`M${-RADIUS.ring} 0 L${-RADIUS.ring} -14 M${RADIUS.ring} 0 L${RADIUS.ring} -14`}></path>
-        <g transform={sq}>
-          <path class="metal" fill-rule="evenodd" d={ringPath}></path>
-          <circle class="edge thin" r={RADIUS.ring - 9}></circle>
-          <path class="ticks" d={ticks}></path>
-          {
-            screws.map((s) => (
-              <g transform={`translate(${s.x} ${s.y})`}>
-                <circle class="screw" r="5.4" />
-                <path class="slot" d={`M${r2(-4 * Math.cos((s.slot * Math.PI) / 180))} ${r2(-4 * Math.sin((s.slot * Math.PI) / 180))} L${r2(4 * Math.cos((s.slot * Math.PI) / 180))} ${r2(4 * Math.sin((s.slot * Math.PI) / 180))}`} />
+        <!-- 2 · Aperture ring -->
+        <g class="part" data-part="aperture" transform={at('aperture')}>
+          <g class="intro intro-aperture">
+            <path class="body" d={sidePath(A.R, A.f, A.depth)}></path>
+            <path class="rib" d={apSide}></path>
+            <path class="edge" d={rightArc(A.depth, A.R, A.f)}></path>
+            <g transform={sq(A.f)}>
+              <g class="lug">
+                <rect x="-17" y="-157" width="34" height="26" rx="3"></rect>
+                <path class="edge thin" d="M-17 -146 L17 -146"></path>
+                <circle class="bolt" cx="0" cy="-151" r="3.4"></circle>
               </g>
-            ))
-          }
+              {knobs.map((k) => (
+                <g class="knob" transform={`translate(${k.x} ${k.y})`}>
+                  <circle r="8.5" /><circle class="edge thin" r="4.5" />
+                </g>
+              ))}
+              <path class="metal" fill-rule="evenodd" d={annulus(A.R, IRIS_R)}></path>
+              <circle class="edge thin" r="132"></circle>
+              <circle class="edge thin" r="121"></circle>
+              {bolts.map((b) => (
+                <g class="bolt" transform={`translate(${b.x} ${b.y})`}>
+                  <circle r="3.6" /><path d="M-2 0 L2 0" />
+                </g>
+              ))}
+              <g data-iris>
+                {blades.map((b, i) => <path class={`blade ${i % 2 ? 'alt' : ''}`} data-blade d={b}></path>)}
+                {blades.map((b) => <path class="blade-hatch" data-blade d={b} fill={`url(#${id}-hatch)`}></path>)}
+                <path class="opening" data-opening d={opening}></path>
+              </g>
+              <circle class="edge" r={IRIS_R}></circle>
+              <circle class="edge" r={A.R}></circle>
+            </g>
+          </g>
         </g>
-        <g transform="rotate(-1.2) scale(1.008)"><g transform={sq}><circle class="sketch" r={RADIUS.ring + 1}></circle></g></g>
+
+        <!-- 1 · Barrel (nearest the viewer) -->
+        <g class="part" data-part="barrel" transform={at('barrel')}>
+          <g class="intro intro-barrel">
+            <path class="body" d={sidePath(B.R, B.f, B.depth)}></path>
+            <path class="shade" d={barrelShade}></path>
+            {ribs.map((r) => <path class="rib knurl" d={r.d} stroke-opacity={r.o}></path>)}
+            <path class="edge thin" d={grooves}></path>
+            <path class="edge faint" d={grooveInner}></path>
+            <path class="tick" d={scaleTicks}></path>
+            {scaleNums.map((n) => (
+              <text class="scale-num" transform={`translate(${n.x + 3} ${n.y}) rotate(90) scale(1 ${n.s})`}>{n.t}</text>
+            ))}
+            <path class="index" d={indexMark}></path>
+            {barrelScrews.map((s) => (
+              <g class="screw" transform={`translate(${s.x} ${s.y})`}>
+                <ellipse rx={s.rx} ry="4" /><path d={`M0 -2.8 L0 2.8`} />
+              </g>
+            ))}
+            <path class="edge" d={rightArc(B.depth, B.R, B.f)}></path>
+            <path class="edge" d={`M0 ${-B.R} L${B.depth} ${-B.R} M0 ${B.R} L${B.depth} ${B.R}`}></path>
+
+            <!-- Bore: the inside of the tube, seen through the front opening -->
+            <g clip-path={`url(#${id}-bore)`}>
+              <rect x={-BORE} y={-BORE} width={BORE * 2} height={BORE * 2} fill={`url(#${id}-bore-fill)`}></rect>
+              <path class="bore-glint" d={boreGlints}></path>
+              {boreSteps.map((s) => (
+                <ellipse class={`step ${s.heavy ? 'heavy' : ''}`} cx={s.x} rx={r2(s.r * B.f)} ry={s.r}></ellipse>
+              ))}
+              <path class="axis inner" d={line([-BORE, 0], [BORE, 0])}></path>
+            </g>
+
+            <!-- Front face -->
+            <g transform={sq(B.f)}>
+              <path class="metal" fill-rule="evenodd" d={annulus(B.R, BORE)}></path>
+              <circle class="edge thin" r="141"></circle>
+              <circle class="edge faint" r="134"></circle>
+              <circle class="edge thin" r="118"></circle>
+              <path id={`${id}-face-text`} class="none" d="M-126 0 A126 126 0 0 1 126 0"></path>
+              <text class="face-text"><textPath href={`#${id}-face-text`} startOffset="50%" text-anchor="middle">K · A · B&#8195;OPTIK&#8195;1 : 2&#8195;f = 50 mm</textPath></text>
+              <circle class="edge" r={B.R}></circle>
+              <circle class="edge" r={BORE}></circle>
+            </g>
+          </g>
+        </g>
       </g>
     </g>
   </svg>
   {
     interactive && (
       <figcaption class="lens-caption">
-        <span class="fig-label">Fig. 01&ensp; A change of focus</span>
-        <button class="lens-toggle js-only" type="button" data-lens-toggle>
+        <span class="fig-caption"><span class="fig-no">Fig. 01</span>A change of focus</span>
+        <button class="lens-toggle js-only" type="button" data-lens-toggle aria-describedby={`${id}-state`}>
           Assemble lens
         </button>
+        <span class="visually-hidden" id={`${id}-state`} data-lens-state aria-live="polite">Exploded view</span>
       </figcaption>
     )
   }
@@ -189,143 +301,162 @@ const plant = `
   .lens :global(path),
   .lens :global(circle),
   .lens :global(ellipse),
+  .lens :global(rect),
   .lens :global(line) {
     stroke-linecap: round;
     stroke-linejoin: round;
   }
-  .construct .axis {
+  .lens :global(.none) {
     fill: none;
-    stroke: var(--ink-muted);
-    stroke-width: 0.8;
-    stroke-dasharray: 22 5 2 5;
+    stroke: none;
   }
-  .construct .arc {
+
+  /* Axis and construction */
+  .axis {
     fill: none;
-    stroke: var(--ink-muted);
-    stroke-width: 0.7;
-    opacity: 0.75;
-  }
-  .construct .arc.faint {
-    opacity: 0.4;
-    stroke-dasharray: 3 5;
-  }
-  .construct .reg {
-    fill: none;
-    stroke: var(--ink-muted);
-    stroke-width: 0.8;
-  }
-  .dimension :global(path) {
-    fill: none;
-    stroke: var(--ink-muted);
-    stroke-width: 0.7;
-  }
-  .dimension .tick {
     stroke: var(--ink);
     stroke-width: 1;
+    stroke-dasharray: 7 6;
+    opacity: 0.8;
   }
-  .dim-label {
-    font-family: var(--serif);
-    font-style: italic;
-    font-size: 17px;
-    fill: var(--ink-muted);
-    text-anchor: middle;
-    dominant-baseline: middle;
+  .axis.inner {
+    opacity: 0.55;
   }
-  .rays :global(path) {
-    fill: none;
-    stroke: var(--ink);
-    stroke-width: 0.8;
-    stroke-dasharray: 4 4;
-    opacity: 0.85;
-  }
-  .edge,
-  .plane :global(.edge) {
-    fill: none;
+
+  /* Shared engraving */
+  .lens :global(.body) {
+    fill: #f4f1ea;
     stroke: var(--ink);
     stroke-width: 1.3;
   }
-  .plane :global(.edge.thin) {
-    stroke-width: 0.7;
-  }
-  .plane :global(.edge.back) {
-    stroke-width: 1;
-  }
-  .plane :global(.back) {
-    stroke: var(--ink);
-    stroke-width: 1;
-  }
-  .plane :global(.metal) {
-    fill: var(--paper);
-    stroke: var(--ink);
-    stroke-width: 1.4;
-  }
-  .plane :global(.metal.back) {
-    fill: #e9e6dc;
-  }
-  .plane :global(.ticks) {
-    stroke: var(--ink);
-    stroke-width: 0.9;
+  .lens :global(.edge) {
     fill: none;
-  }
-  .plane :global(.screw) {
-    fill: var(--parchment);
     stroke: var(--ink);
-    stroke-width: 1;
+    stroke-width: 1.35;
   }
-  .plane :global(.slot) {
-    stroke: var(--ink);
-    stroke-width: 1.1;
+  .lens :global(.edge.thin) {
+    stroke-width: 0.75;
   }
-  .plane :global(.plate) {
-    fill: var(--paper);
-    stroke: var(--ink);
-    stroke-width: 1;
-  }
-  .plane :global(.plate.back) {
-    fill: #ebe8de;
-  }
-  .plane :global(.opening) {
-    fill: var(--clay);
-    stroke: none;
-  }
-  .plane :global(.blade) {
-    fill: #f6f4ee;
-    stroke: var(--ink);
-    stroke-width: 0.95;
-  }
-  .plane :global(.blade.alt) {
-    fill: #efece3;
-  }
-  .plane :global(.blade-shade) {
-    stroke: none;
-    opacity: 0.6;
-  }
-  .lens :global(.hatch-line) {
-    stroke: var(--ink-muted);
+  .lens :global(.edge.faint) {
     stroke-width: 0.6;
+    opacity: 0.55;
   }
-  .plane :global(.glass) {
-    fill: var(--cornflower);
-    fill-opacity: 0.26;
-    stroke: none;
+  .lens :global(.rib) {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 0.7;
+    stroke-opacity: 0.55;
   }
-  .plane :global(.glass.back) {
-    fill-opacity: 0.12;
+  .lens :global(.rib.knurl) {
+    stroke-width: 0.85;
+  }
+  .lens :global(.shade) {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 0.6;
+    opacity: 0.7;
+  }
+  .lens :global(.tick) {
+    fill: none;
     stroke: var(--ink);
     stroke-width: 0.8;
-    stroke-opacity: 0.6;
   }
-  .plane :global(.glass-inner) {
-    fill: none;
-    stroke: var(--ink-muted);
-    stroke-width: 0.6;
-    stroke-dasharray: 2 4;
+  .lens :global(.scale-num) {
+    font-family: var(--serif);
+    font-size: 8.5px;
+    fill: var(--ink);
+    text-anchor: middle;
+    dominant-baseline: middle;
   }
-  .plane :global(.sketch) {
+  .lens :global(.index) {
+    stroke: var(--clay);
+    stroke-width: 2.2;
+  }
+  .lens :global(.screw ellipse),
+  .lens :global(.bolt circle),
+  .lens :global(.lug rect),
+  .lens :global(.knob circle:first-child) {
+    fill: #f7f5ef;
+    stroke: var(--ink);
+    stroke-width: 0.9;
+  }
+  .lens :global(.screw path),
+  .lens :global(.bolt path) {
+    stroke: var(--ink);
+    stroke-width: 0.9;
+  }
+  .lens :global(.lug circle.bolt) {
+    fill: #f7f5ef;
+    stroke: var(--ink);
+    stroke-width: 0.9;
+  }
+  .lens :global(.metal) {
+    fill: #efebe1;
+    stroke: none;
+  }
+  .lens :global(.face-text) {
+    font-family: var(--mono);
+    font-size: 7.4px;
+    letter-spacing: 0.08em;
+    fill: var(--ink-muted);
+  }
+  .lens :global(.step) {
     fill: none;
     stroke: var(--ink);
     stroke-width: 0.6;
+    opacity: 0.6;
+  }
+  .lens :global(.step.heavy) {
+    stroke-width: 1;
+    opacity: 0.85;
+  }
+  .lens :global(.bore-glint) {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 0.5;
+    opacity: 0.25;
+  }
+
+  /* Iris */
+  .lens :global(.blade) {
+    fill: var(--clay);
+    stroke: var(--clay-deep);
+    stroke-width: 0.9;
+  }
+  .lens :global(.blade.alt) {
+    fill: #c25f42;
+  }
+  .lens :global(.blade-hatch) {
+    stroke: none;
     opacity: 0.4;
+  }
+  .lens :global(.hatch-line) {
+    stroke: var(--clay-deep);
+    stroke-width: 0.55;
+  }
+  .lens :global(.opening) {
+    fill: none;
+    stroke: var(--clay-deep);
+    stroke-width: 1;
+  }
+
+  /* Glass */
+  .lens :global(.glass) {
+    fill-opacity: 0.72;
+    stroke: none;
+  }
+  .lens :global(.glass-rim) {
+    fill: #dde3ea;
+    stroke: none;
+  }
+  .lens :global(.glint) {
+    fill: none;
+    stroke: #fff;
+    stroke-width: 3.2;
+    opacity: 0.7;
+  }
+  .lens :global(.glint.small) {
+    stroke-width: 2.2;
   }
   .lens :global(.botanical .stem) {
     fill: none;
@@ -333,95 +464,203 @@ const plant = `
     stroke-width: 1.2;
   }
   .lens :global(.botanical .stem.fine) {
-    stroke-width: 0.9;
+    stroke-width: 0.95;
   }
-  .lens :global(.botanical .leaves path) {
-    fill: var(--paper);
-    fill-opacity: 0.7;
+  .lens :global(.botanical .leaf) {
+    fill: #eef1f2;
+    fill-opacity: 0.6;
     stroke: var(--ink);
     stroke-width: 0.9;
   }
-  .lens :global(.botanical .seed) {
-    fill: var(--ink);
+  .lens :global(.botanical .vein),
+  .lens :global(.botanical .leaf-hatch) {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 0.5;
+    opacity: 0.75;
   }
+  .lens :global(.botanical .flower ellipse) {
+    fill: #f6f4ee;
+    stroke: var(--ink);
+    stroke-width: 0.6;
+  }
+  .lens :global(.botanical .pistil),
+  .lens :global(.botanical .bud circle) {
+    fill: var(--ink);
+    stroke: none;
+    opacity: 0.8;
+  }
+
+  /* Motion: the parts arrive along the axis, then the drawing breathes slightly. */
+  @media (prefers-reduced-motion: no-preference) {
+    .axis-reveal {
+      transform-box: fill-box;
+      transform-origin: 0 50%;
+      animation: axis-draw 1.3s cubic-bezier(0.6, 0, 0.2, 1) both;
+    }
+    .intro {
+      animation: part-in 1.15s cubic-bezier(0.2, 0.75, 0.15, 1) both;
+    }
+    .intro-glass {
+      --from: 90px;
+      animation-delay: 0.25s;
+    }
+    .intro-aperture {
+      --from: 0px;
+      animation-name: part-in-scale;
+      animation-delay: 0.4s;
+    }
+    .intro-barrel {
+      --from: -90px;
+      animation-delay: 0.55s;
+    }
+    .drift {
+      animation: drift 9s ease-in-out 1.8s infinite alternate;
+    }
+    .lens-caption {
+      animation: caption-in 0.8s var(--ease) 1.1s both;
+    }
+  }
+  @keyframes axis-draw {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
+  @keyframes part-in {
+    from {
+      opacity: 0;
+      transform: translateX(var(--from));
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes part-in-scale {
+    from {
+      opacity: 0;
+      transform: scale(0.94);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes drift {
+    from {
+      transform: translateY(-3px);
+    }
+    to {
+      transform: translateY(3px);
+    }
+  }
+  @keyframes caption-in {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
   .lens-caption {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    justify-content: space-between;
-    gap: 8px 20px;
-    margin-top: 10px;
-    padding-top: 10px;
-    border-top: 1px solid var(--hairline);
+    justify-content: center;
+    gap: 10px 36px;
+    margin-top: 6px;
+  }
+  .fig-caption {
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 1.125rem;
+    color: var(--ink);
+  }
+  .fig-no {
+    margin-right: 0.8em;
   }
   .lens-toggle {
     position: relative;
     z-index: 1;
     min-height: 44px;
-    padding: 0 14px;
-    border: 1px solid var(--rule-strong);
-    border-radius: var(--radius);
+    padding: 0 18px;
+    border: 1px solid var(--ink);
+    border-radius: 6px;
     background: var(--paper);
-    font-size: var(--step-small);
-    font-weight: 500;
+    font-family: var(--serif);
+    font-size: 1rem;
     cursor: pointer;
-    transition: background-color var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease);
+    transition:
+      background-color var(--t-fast) var(--ease),
+      color var(--t-fast) var(--ease),
+      transform var(--t-fast) var(--ease);
   }
   .lens-toggle:hover {
-    background: var(--parchment);
-    border-color: var(--ink);
+    background: var(--ink);
+    color: var(--warm-white);
+  }
+  .lens-toggle:active {
+    transform: translateY(1px);
   }
 </style>
 
 <script>
-  import { STATES, frame, easeInOut, fmt, r2 } from '../../lib/lens';
+  import { POSITIONS, ASSEMBLE_SHIFT, IRIS, apertureBlades, easeInOut, r2 } from '../../lib/lens';
 
-  const DURATION = 560;
+  const DURATION = 1100;
+  /** Each part starts at a different moment, so the assembly reads as a sequence. */
+  const STAGGER = { glass: [0, 0.78], aperture: [0.12, 0.88], barrel: [0.22, 1] } as const;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  type Part = keyof typeof POSITIONS;
 
   document.querySelectorAll<HTMLElement>('[data-lens]').forEach((fig) => {
     const btn = fig.querySelector<HTMLButtonElement>('[data-lens-toggle]');
     if (!btn) return;
-    const ring = fig.querySelector<SVGGElement>('[data-plane="ring"]')!;
-    const image = fig.querySelector<SVGGElement>('[data-plane="image"]')!;
-    const rays = [...fig.querySelectorAll<SVGPathElement>('[data-ray]')];
-    const dim = (k: string) => fig.querySelector<SVGElement>(`[data-dim="${k}"]`)!;
-    const ghosts = [...fig.querySelectorAll<SVGGElement>('[data-ghost]')];
+    const state = fig.querySelector<HTMLElement>('[data-lens-state]');
+    const parts = Object.fromEntries(
+      (Object.keys(POSITIONS) as Part[]).map((n) => [n, fig.querySelector<SVGGElement>(`[data-part="${n}"]`)!]),
+    ) as Record<Part, SVGGElement>;
+    const bladeEls = [...fig.querySelectorAll<SVGPathElement>('[data-blade]')];
+    const openingEl = fig.querySelector<SVGPathElement>('[data-opening]')!;
+    const count = bladeEls.length / 2;
 
     let progress = 0; // 0 = exploded, 1 = assembled
     let target = 0;
     let raf = 0;
 
+    const local = (p: number, [a, b]: readonly [number, number]) => easeInOut(Math.min(1, Math.max(0, (p - a) / (b - a))));
+
     const draw = (p: number) => {
-      const e = STATES.exploded;
-      const a = STATES.assembled;
-      const f = frame(e.ring + (a.ring - e.ring) * p, e.image + (a.image - e.image) * p);
-      ring.setAttribute('transform', `translate(${fmt(f.ring)})`);
-      image.setAttribute('transform', `translate(${fmt(f.image)})`);
-      rays.forEach((r, i) => r.setAttribute('d', f.rays[i]!));
-      (['line', 'ext1', 'ext2', 'tick1', 'tick2'] as const).forEach((k) => dim(k).setAttribute('d', f.dimension[k]));
-      const label = dim('label');
-      label.setAttribute('x', String(r2(f.dimension.label.x)));
-      label.setAttribute('y', String(r2(f.dimension.label.y)));
-      ghosts.forEach((g, i) => {
-        const s = i ? -1 : 1;
-        g.setAttribute('transform', `translate(${r2(5 * s * f.blur)} ${r2(-3.6 * s * f.blur)})`);
-        g.setAttribute('opacity', String(r2(0.34 * f.blur)));
+      (Object.keys(parts) as Part[]).forEach((n) => {
+        const k = local(p, STAGGER[n]);
+        parts[n].setAttribute('transform', `translate(${r2(POSITIONS[n] + ASSEMBLE_SHIFT[n] * k)} 0)`);
       });
+      // The iris stops down in the final stretch, once the barrel is seated.
+      const irisK = local(p, [0.55, 1]);
+      const { blades, opening } = apertureBlades(IRIS.exploded + (IRIS.assembled - IRIS.exploded) * irisK, 117);
+      bladeEls.forEach((el, i) => el.setAttribute('d', blades[i % count]!));
+      openingEl.setAttribute('d', opening);
     };
 
-    const animate = (from: number, to: number) => {
+    const animate = (to: number) => {
       cancelAnimationFrame(raf);
       if (reduce.matches) {
         progress = to;
         draw(to);
         return;
       }
+      const from = progress;
       const start = performance.now();
       const span = Math.abs(to - from) || 1;
       const step = (now: number) => {
         const k = Math.min(1, (now - start) / (DURATION * span));
-        progress = from + (to - from) * easeInOut(k);
+        progress = from + (to - from) * k;
         draw(progress);
         if (k < 1) raf = requestAnimationFrame(step);
       };
@@ -431,7 +670,9 @@ const plant = `
     btn.addEventListener('click', () => {
       target = target ? 0 : 1;
       btn.textContent = target ? 'Explode view' : 'Assemble lens';
-      animate(progress, target);
+      fig.classList.toggle('is-assembled', target === 1);
+      if (state) state.textContent = target ? 'Assembled view' : 'Exploded view';
+      animate(target);
     });
   });
 </script>

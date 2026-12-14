@@ -11,7 +11,7 @@ interface Props {
 }
 const { shot, label, sizes = '(min-width: 1280px) 820px, (min-width: 768px) 66vw, 100vw', eager = false, aspect } = Astro.props;
 ---
-<figure class="figure">
+<figure class="figure" data-reveal>
   <div class="mat" style={aspect ? `--aspect:${aspect}` : undefined}>
     <Picture
       src={shot.src}

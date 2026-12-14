@@ -64,5 +64,30 @@ const endMs = seasonEndMs();
       <slot />
     </main>
     <Footer />
+    <script is:inline>
+      // Scroll reveal. Elements marked [data-reveal] fade up once as they enter the viewport.
+      (() => {
+        const els = document.querySelectorAll('[data-reveal]');
+        if (!('IntersectionObserver' in window) || !els.length) return;
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        const io = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((e) => {
+              if (!e.isIntersecting) return;
+              e.target.classList.add('is-in');
+              io.unobserve(e.target);
+            });
+          },
+          { rootMargin: '0px 0px -8% 0px', threshold: 0.12 },
+        );
+        const vh = innerHeight;
+        els.forEach((el) => {
+          // Anything already on screen at load is shown as-is, with no hidden flash.
+          if (el.getBoundingClientRect().top < vh * 0.92) el.classList.add('is-in');
+          else io.observe(el);
+        });
+        document.documentElement.classList.add('reveal-ready');
+      })();
+    </script>
   </body>
 </html>
