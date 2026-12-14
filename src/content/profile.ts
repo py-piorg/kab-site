@@ -19,7 +19,7 @@ export const experience: Role[] = [
     title: 'Incoming Cybersecurity Intern',
     when: 'Winter 2026–27',
     where: 'Hartford, CT',
-    points: ['Selected for a cybersecurity internship and awarded a full college scholarship through the program.'],
+    points: ['Selected for a cybersecurity internship in Hartford, Connecticut.'],
   },
   {
     org: 'FRC Team 7153 Aetos Dios',

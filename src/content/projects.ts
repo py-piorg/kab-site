@@ -5,6 +5,8 @@ import ontimeHero from '../assets/work/ontime-hero.png';
 import sunsetHero from '../assets/work/sunset-hero.png';
 import recoveryHome from '../assets/work/recovery-desktop.png';
 import fearfullyHome from '../assets/work/fearfully-desktop.png';
+import taagHome from '../assets/work/taag-home.png';
+import taagSafety from '../assets/work/taag-safety.png';
 
 /**
  * Projects and case studies. First person, verified facts only.
@@ -42,7 +44,7 @@ export interface Project {
   liveNote?: string;
   image?: Shot;
   extraImages?: Shot[];
-  art?: 'frc' | 'leaf' | 'study' | 'triple' | 'rocket';
+  art?: 'frc' | 'leaf' | 'study' | 'triple' | 'rocket' | 'phoenix';
   sections: StorySection[];
   technical: string[];
   /** Where the case study sends a visitor who wants something similar. */
@@ -303,6 +305,65 @@ export const projects: Project[] = [
     inquiry: { label: 'Ask about the prototype', href: '/contact?type=general' },
   },
   {
+    slug: 'phoenix-1',
+    title: 'Phoenix-1: a model rocket that lands itself',
+    shortTitle: 'Phoenix-1',
+    year: '2026–27',
+    role: 'Designer and engineer',
+    status: 'In progress',
+    category: 'Robotics & hardware',
+    summary: 'A 4 ft, two-stage model rocket designed to bellyflop, flip upright and land on its legs, like a full-size Starship.',
+    story:
+      'A 4 ft, two-stage model rocket whose upper stage falls belly-first, flips upright on a gimballed cluster of motors and lands on spring legs. I designed it in a physics simulation flown thousands of times before building anything.',
+    art: 'phoenix',
+    sections: [
+      {
+        heading: 'The idea',
+        paragraphs: [
+          'Phoenix-1 is a two-stage model rocket. A booster with four Estes D12 motors lifts the stack and returns by parachute. The upper stage, the ship, falls belly-first, steered by four flaps. Near the ground it lights three Estes C6-0 motors on a gimbal, flips upright and lands on spring legs.',
+          'The whole stack stays inside the legal limits for a model rocket: about 1,055 g at liftoff against a 1,500 g limit, and 117 g of propellant against 125 g.',
+        ],
+      },
+      {
+        heading: 'Designed in simulation first',
+        paragraphs: [
+          'Before choosing a design I wrote a 2-D rigid-body simulation in Python, with real motor thrust curves, drag, flaps, wind and gusts. A simulated flight computer works only from noisy sensors, the way the real one will. I compared eight multi-motor designs and settled on one I call A+.',
+          'Two choices came straight from the simulation. Lighting all three landing motors at once landed only about 1% of the time, so they light in two stages: the centre motor first to flip the ship, then the outer pair near 10 m. And a single larger booster motor only lifted the ship 16–26 m, so the booster became a four-motor cluster.',
+          'In 600 random simulated flights the ship lands upright about 39% of the time, and about 60% in calm air. With four landing attempts planned, the chance of at least one landing is close to nine in ten. I also built an interactive web version of the simulation, which agrees with the Python model (41% against 39% over 400 flights).',
+        ],
+      },
+      {
+        heading: 'What the simulation taught me',
+        paragraphs: [
+          'More sensors were not the answer. A small lidar only sees the ground from about 7 m, after the decision that matters has already been made, so it does not raise the landing rate. It stays on board to check the simulation against reality.',
+          'The biggest limit is that no two hobby motors push exactly the same. Removing that motor-to-motor scatter would lift the landing rate by about 20 points; perfect sensors would add only about 6. That is why the first thing I will build is a thrust stand, to measure real motors and igniter delays and feed them back into the model.',
+        ],
+      },
+      {
+        heading: 'Testing and safety',
+        paragraphs: [
+          'The test plan builds up one step at a time: the flight computer run against the simulation on the bench, static fires on a load-cell thrust stand, leg drop tests, then a first flight with no landing motors, a second that only flips, and only then full landing attempts.',
+          'Every flight follows the NAR Model Rocket Safety Code, which Connecticut adopts as state regulation, and flies at a club launch with a range safety officer. The ship’s parachute is the backup at every step after the bellyflop: the flight computer fires it on too much tilt, a failed ignition or height left at burnout. The pyro channels stay disarmed by a key switch until the rocket is on the pad.',
+        ],
+      },
+      {
+        heading: 'Where it stands',
+        paragraphs: [
+          'The design, the simulation code, the web flight sim and a thrust stand build guide are done. Nothing has been built or flown yet. The plan is ground tests and static fires early in 2027, first flights in spring, landing attempts over the summer, then publishing the flight logs, code and a write-up, including the flights that do not land.',
+        ],
+      },
+    ],
+    technical: [
+      'Booster: 4 × Estes D12 cluster with its own parachute.',
+      'Ship: 70 cm, 684 g with motors; 3 × Estes C6-0 on a two-axis gimbal plate (±8°).',
+      'Four servo-driven flaps; four spring legs rated for 5 m/s down and 2.5 m/s sideways.',
+      'Flight computer: Raspberry Pi Pico 2 with IMU, barometer, lidar, GPS, LoRa radio and microSD logging.',
+      'Airframe: cardboard body tubes with 3D-printed PETG nose, hinges, gimbal and leg mounts.',
+      'Simulation: Python 2-D rigid-body model and an interactive web flight sim.',
+    ],
+    inquiry: { label: 'Ask about Phoenix-1', href: '/contact?type=general' },
+  },
+  {
     slug: 'grid-fin-rocket',
     title: 'A model rocket that steers itself down',
     shortTitle: 'Grid-fin landing rocket',
@@ -323,37 +384,73 @@ export const projects: Project[] = [
       {
         heading: 'Phoenix-1',
         paragraphs: [
-          'I am now developing Phoenix-1, a follow-up landing demonstrator. The constraint I set myself is a materials budget under $200, because a design only a well-funded lab can build is less interesting to me than one a student team can.',
+          'The follow-up is Phoenix-1, a 4 ft two-stage rocket designed to flip upright and land on its legs. It has its own page.',
         ],
       },
     ],
-    technical: ['Grid fins for control during descent.', 'Phoenix-1: target materials budget under $200.'],
-    inquiry: { label: 'Ask about the rocket', href: '/contact?type=general' },
+    technical: ['Grid fins for control during descent.'],
+    inquiry: { label: 'Read about Phoenix-1', href: '/work/phoenix-1' },
   },
   {
     slug: 'triple-a-gas',
     title: 'Triple A Gas',
     role: 'Web developer',
-    status: 'In progress',
+    status: 'Live',
     category: 'Websites',
-    summary: 'A 16-page website and staff attendance portal for an energy company in Ghana.',
-    art: 'triple',
+    summary: 'A 16-page website and staff attendance portal for an LPG company in Ghana.',
+    story:
+      'I built the 16-page website for Triple A Gas, a cooking gas company with seven retail outlets across Ghana. Customers can find a station, read safety guidance and place an order. The staff attendance portal behind it is next, with a Node.js and Express backend.',
+    liveUrl: 'http://tripleagas.com/',
+    image: {
+      src: taagHome,
+      alt: 'Screenshot of the Triple A Gas homepage: a deep maroon navigation bar with the company logo, a photograph of a gas station forecourt with the headline “Reliable LPG for Ghanaian homes and businesses”, Order Now and Browse all stations buttons, and a strip of company figures below.',
+      caption: 'The Triple A Gas homepage, captured from the public site in December 2026.',
+    },
+    extraImages: [
+      {
+        src: taagSafety,
+        alt: 'Screenshot of the Triple A Gas safety page: a maroon header reading “LPG safety”, a yellow “Smell gas?” warning with emergency steps, and four cards for storage, inspection, connection and transport.',
+        caption: 'The safety page leads with what to do if you smell gas, before anything else.',
+      },
+    ],
     sections: [
       {
-        heading: 'Work in progress',
+        heading: 'A gas company customers can find',
         paragraphs: [
-          'I built a 16-page public website and a staff attendance portal for Triple A Gas, a liquefied petroleum gas company in Ghana. I am now developing the portal’s backend with Node.js and Express.',
-          'Nothing from the portal is shown here. It is built for the company’s staff, and its screens are not mine to publish.',
+          'Triple A Gas sells liquefied petroleum gas for cooking from seven retail outlets in Greater Accra, Central, Ashanti and Western regions. Most questions customers had were simple: where is the nearest station, what does a refill cost today, and is my cylinder safe?',
+          'I built a 16-page public site around those questions: products, a station finder with a map, safety guidance, an FAQ, a blog, ordering and contact. It is available in English, Twi and Ga.',
+        ],
+      },
+      {
+        heading: 'The decision that mattered',
+        paragraphs: [
+          'Safety comes first on the safety page, literally. The first thing a visitor sees there is what to do if they smell gas, with the emergency number, before the storage and inspection guidance.',
+        ],
+      },
+      {
+        heading: 'What is still in progress',
+        paragraphs: [
+          'Behind the public site is a staff attendance portal. I am developing its backend with Node.js and Express. Nothing from the portal is shown here. It is built for the company’s staff, and its screens are not mine to publish.',
         ],
       },
     ],
-    technical: ['16 public pages plus an authenticated staff attendance area.', 'Backend in progress with Node.js and Express.'],
+    technical: [
+      '16 public pages, including a station finder with an embedded map.',
+      'English, Twi and Ga language options.',
+      'Staff attendance portal; backend in progress with Node.js and Express.',
+    ],
     inquiry: { label: 'Planning a larger build? Request a quote', href: '/contact?type=business' },
   },
 ];
 
-export const featured = projects[0]!;
-export const secondary = [projects[1]!, projects[2]!];
+const bySlug = (slug: string) => {
+  const p = projects.find((x) => x.slug === slug);
+  if (!p) throw new Error(`Unknown project: ${slug}`);
+  return p;
+};
+/** The three projects on the homepage. */
+export const featured = bySlug('triple-a-gas');
+export const secondary = [bySlug('frc-team-7153'), bySlug('phoenix-1')];
 
 export function projectBySlug(slug: string): Project | undefined {
   return projects.find((p) => p.slug === slug);
