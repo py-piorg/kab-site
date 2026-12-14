@@ -9,8 +9,14 @@ import { projectTypes } from '../lib/inquiry';
 import { site } from '../config/site';
 import { isSeasonActive } from '../lib/season';
 const seasonal = isSeasonActive();
+/**
+ * On hosts without form handling (GitHub Pages), the form prepares an email draft
+ * instead of posting. Set PUBLIC_FORM_MODE=email at build time.
+ */
+const emailMode = import.meta.env.PUBLIC_FORM_MODE === 'email';
+const submitLabel = emailMode ? 'Prepare email' : 'Send inquiry';
 ---
-<div class="inquiry" data-inquiry data-email={site.email}>
+<div class="inquiry" data-inquiry data-email={site.email} data-mode={emailMode ? 'email' : 'post'}>
   <div class="error-summary" data-error-summary role="alert" aria-labelledby="err-title" tabindex="-1" hidden>
     <h2 class="h4" id="err-title">Please check a few things</h2>
     <ul data-error-list></ul>
@@ -19,9 +25,10 @@ const seasonal = isSeasonActive();
   <form
     name="inquiry"
     method="POST"
-    action="/contact/thanks"
-    data-netlify="true"
-    netlify-honeypot="bot-field"
+    action={emailMode ? `mailto:${site.email}` : '/contact/thanks'}
+    enctype={emailMode ? 'text/plain' : undefined}
+    data-netlify={emailMode ? undefined : 'true'}
+    netlify-honeypot={emailMode ? undefined : 'bot-field'}
     novalidate
     data-form
   >
@@ -118,7 +125,7 @@ const seasonal = isSeasonActive();
     </p>
 
     <div class="submit-row">
-      <button class="btn" type="submit" data-submit>Send inquiry</button>
+      <button class="btn" type="submit" data-submit>{submitLabel}</button>
       <span class="muted alt">or email <a href={`mailto:${site.email}`}>{site.email}</a></span>
     </div>
   </form>
@@ -141,7 +148,7 @@ const seasonal = isSeasonActive();
     <div class="fallback-actions">
       <a class="btn" data-mailto href={`mailto:${site.email}`}>Open email draft</a>
       <button type="button" class="btn btn--quiet" data-copy>Copy my message</button>
-      <button type="button" class="link-btn" data-retry>Try sending again</button>
+      {!emailMode && <button type="button" class="link-btn" data-retry>Try sending again</button>}
     </div>
     <p class="copy-status muted" data-copy-status role="status"></p>
   </div>
@@ -427,6 +434,8 @@ const seasonal = isSeasonActive();
       summary.focus();
     };
 
+    const emailMode = root.dataset.mode === 'email';
+    const submitLabel = emailMode ? 'Prepare email' : 'Send inquiry';
     const showFallback = (offline: boolean) => {
       const f = fields();
       const body = inquirySummary(f);
@@ -437,6 +446,11 @@ const seasonal = isSeasonActive();
       root.querySelector('[data-fallback-detail]')!.textContent = offline
         ? 'What you wrote is still in the form. Send it when you’re back online, or copy it into an email.'
         : 'Something went wrong on the way, and nothing went through. What you wrote is still in the form. You can send it as an email instead.';
+      if (emailMode) {
+        root.querySelector('[data-fallback-title]')!.textContent = 'Your email is ready to send.';
+        root.querySelector('[data-fallback-detail]')!.textContent =
+          'This version of the site sends inquiries through your own email app. Open the draft, check it and press send. Nothing has been sent yet.';
+      }
       root.querySelector('[data-copy-status]')!.textContent = '';
       fallback.hidden = false;
       fallback.focus();
@@ -449,13 +463,14 @@ const seasonal = isSeasonActive();
       const errs = validateInquiry(f);
       if (errs.length) return showErrors(errs);
       clearErrors();
+      if (emailMode) return showFallback(false);
       submitBtn.disabled = true;
       submitBtn.textContent = 'Sending…';
       const data: Record<string, string> = {};
       new FormData(form).forEach((v, k) => (data[k] = String(v)));
       const outcome = await submitInquiry(encodeForm(data));
       submitBtn.disabled = false;
-      submitBtn.textContent = 'Send inquiry';
+      submitBtn.textContent = submitLabel;
       if (outcome === 'success') {
         form.hidden = true;
         const dated = f.type === 'christmas' || f.type === 'photography';
@@ -469,7 +484,7 @@ const seasonal = isSeasonActive();
       }
     });
 
-    root.querySelector('[data-retry]')!.addEventListener('click', () => form.requestSubmit());
+    root.querySelector('[data-retry]')?.addEventListener('click', () => form.requestSubmit());
     root.querySelector('[data-copy]')!.addEventListener('click', async () => {
       const status = root.querySelector<HTMLElement>('[data-copy-status]')!;
       try {

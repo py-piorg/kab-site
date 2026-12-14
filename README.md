@@ -118,3 +118,12 @@ On any other host, the fetch fails (no Netlify Forms), so visitors always get th
 
 - Fonts: Source Serif 4 and Inter, self-hosted Latin subsets in `public/fonts` (SIL Open Font License, see the `OFL-*.txt` files there).
 - No trackers, no analytics, no third-party requests at runtime.
+
+## GitHub Pages
+
+The site is also published at **https://py-piorg.github.io/kab-site/** by `.github/workflows/pages.yml` on every push to `main`.
+
+- `npm run build:pages` builds normally, then `scripts/pages-base.mjs` moves every internal link, asset and absolute URL under `/kab-site/`. Needs `BASE_PATH=/kab-site` and `SITE_URL=https://py-piorg.github.io`. In Git Bash, prefix with `MSYS_NO_PATHCONV=1` so `/kab-site` isn't turned into a Windows path.
+- GitHub Pages can't receive form posts, so that build sets `PUBLIC_FORM_MODE=email`: the inquiry form checks the fields, then prepares an email draft to the public address instead of posting. Nothing claims to have been sent. The Netlify build keeps Netlify Forms.
+- `/booking` has no server redirect on Pages; the page itself forwards to `/contact`, keeping the query string.
+- To stop publishing: repository **Settings → Pages → Unpublish site**, or delete the workflow.
