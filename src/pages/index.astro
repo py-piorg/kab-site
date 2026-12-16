@@ -5,15 +5,20 @@ import ProgramBowArt from '../components/art/ProgramBowArt.astro';
 import SectionHeading from '../components/SectionHeading.astro';
 import ProjectPreview from '../components/ProjectPreview.astro';
 import ServiceRow from '../components/ServiceRow.astro';
-import { featured, secondary } from '../content/projects';
+import { featured, research, secondary } from '../content/projects';
 import { webServices, churchServices, formatPrice } from '../config/pricing';
 import { christmasSeason } from '../config/season';
 import { isSeasonActive } from '../lib/season';
 import { site } from '../config/site';
-import { atAGlance } from '../content/profile';
+import { atAGlance, honors } from '../content/profile';
 
 const seasonal = isSeasonActive();
 const homeServices = webServices.filter((s) => s.id !== 'build');
+/** Competition and selection honors for the homepage; the full list is on /about. */
+const recognition = honors.slice(0, 4);
+const honorLinks: Record<string, { href: string; label: string }> = {
+  'Connecticut Invention Convention': { href: '/work/grid-fin-rocket', label: 'See the rocket' },
+};
 ---
 <PageShell title={site.name} description={site.description} og="home">
   <section class="hero container" aria-labelledby="hero-title">
@@ -69,10 +74,34 @@ const homeServices = webServices.filter((s) => s.id !== 'build');
   <section class="section container" id="work" aria-labelledby="work-title">
     <SectionHeading title="Selected work" id="work-title" link={{ href: '/work', label: 'All projects' }} />
     <div data-reveal><ProjectPreview project={featured} variant="feature" figLabel="Fig. 02" /></div>
-    <div class="grid secondary">
-      <div class="sec-a" data-reveal><ProjectPreview project={secondary[0]!} figLabel="Fig. 03" /></div>
-      <div class="sec-b" data-reveal style="--d:2"><ProjectPreview project={secondary[1]!} figLabel="Fig. 04" /></div>
+    <div class="research-feature" data-reveal>
+      <p class="kicker kicker--dot research-kicker">Research · medical imaging + AI</p>
+      <ProjectPreview project={research} variant="feature" figLabel="Fig. 03" reverse />
     </div>
+    <div class="grid secondary">
+      <div class="sec-a" data-reveal><ProjectPreview project={secondary[0]!} figLabel="Fig. 04" /></div>
+      <div class="sec-b" data-reveal style="--d:2"><ProjectPreview project={secondary[1]!} figLabel="Fig. 05" /></div>
+    </div>
+  </section>
+
+  <section class="section container recognition" aria-labelledby="recognition-title">
+    <SectionHeading title="Recognition" id="recognition-title" link={{ href: '/about#honors-title', label: 'All honors' }} />
+    <ol class="honor-list">
+      {
+        recognition.map((h, i) => (
+          <li class="honor" data-reveal style={`--d:${i}`}>
+            <p class="honor-year" aria-hidden={h.year ? undefined : 'true'}>{h.year ?? ''}</p>
+            <h3 class="honor-title">{h.title}</h3>
+            <p class="honor-detail">{h.detail}</p>
+            {honorLinks[h.title] && (
+              <a class="link-arrow" href={honorLinks[h.title]!.href}>
+                {honorLinks[h.title]!.label} <span class="arrow" aria-hidden="true">→</span>
+              </a>
+            )}
+          </li>
+        ))
+      }
+    </ol>
   </section>
 
   <section class="section band" aria-labelledby="services-title">
@@ -258,6 +287,65 @@ const homeServices = webServices.filter((s) => s.id !== 'build');
     color: #cfcdc4;
     max-width: 24ch;
   }
+  .research-feature {
+    margin-top: clamp(64px, 8vw, 120px);
+    padding-top: clamp(40px, 5vw, 64px);
+    border-top: 1px solid var(--hairline);
+  }
+  .research-kicker {
+    margin-bottom: clamp(20px, 2.5vw, 32px);
+  }
+  .recognition {
+    padding-top: 0;
+  }
+  .honor-list {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-top: -1px;
+  }
+  .honor {
+    display: grid;
+    grid-template-columns: 5.5rem minmax(0, 1fr);
+    column-gap: 20px;
+    row-gap: 10px;
+    align-content: start;
+    padding: 28px 32px 32px 0;
+    border-bottom: 1px solid var(--hairline);
+  }
+  .honor:nth-child(even) {
+    padding: 28px 0 32px 32px;
+    border-left: 1px solid var(--hairline);
+  }
+  .honor > :not(.honor-year) {
+    grid-column: 2;
+  }
+  .honor-year {
+    grid-row: 1 / span 3;
+    font-family: var(--serif);
+    font-size: 1.5rem;
+    font-weight: 560;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+    color: var(--clay-deep);
+    font-variation-settings: 'opsz' 30;
+  }
+  .honor-title {
+    font-family: var(--serif);
+    font-size: var(--step-h4);
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    line-height: 1.2;
+  }
+  .honor-detail {
+    color: var(--ink-muted);
+    line-height: 1.55;
+    max-width: 52ch;
+  }
+  .honor .link-arrow {
+    justify-self: start;
+    margin-top: 4px;
+  }
   .secondary {
     margin-top: clamp(56px, 7vw, 104px);
     row-gap: 56px;
@@ -300,6 +388,26 @@ const homeServices = webServices.filter((s) => s.id !== 'build');
   @media (max-width: 899px) {
     .glance {
       grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .honor-list {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .honor,
+    .honor:nth-child(even) {
+      padding: 24px 0 28px;
+      border-left: 0;
+    }
+  }
+  @media (max-width: 480px) {
+    .honor {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .honor > :not(.honor-year) {
+      grid-column: 1;
+    }
+    .honor-year {
+      grid-row: auto;
+      font-size: 1.15rem;
     }
   }
   @media (max-width: 600px) {

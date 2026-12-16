@@ -159,7 +159,7 @@ export const projects: Project[] = [
     category: 'Research',
     summary: 'An independent study of how well a retinal foundation model works when only a few images have expert labels.',
     story:
-      'What happens when only a handful of retinal photographs have expert labels? I am comparing a retina-specific foundation model with a generic vision model to find out where the specialized one actually helps.',
+      'What happens when only a handful of retinal photographs have expert labels? I am testing RETFound, a foundation model pretrained on retinal images, against a generic vision transformer to find out where the specialized model actually helps, and how far its confidence can be trusted.',
     art: 'study',
     externalPage: '/research',
     sections: [],
@@ -448,8 +448,9 @@ const bySlug = (slug: string) => {
   if (!p) throw new Error(`Unknown project: ${slug}`);
   return p;
 };
-/** The three projects on the homepage. */
+/** The four projects on the homepage. */
 export const featured = bySlug('triple-a-gas');
+export const research = bySlug('retinal-foundation-model');
 export const secondary = [bySlug('frc-team-7153'), bySlug('phoenix-1')];
 
 export function projectBySlug(slug: string): Project | undefined {

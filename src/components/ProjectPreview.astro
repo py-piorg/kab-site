@@ -9,8 +9,10 @@ interface Props {
   figLabel?: string;
   headingLevel?: 'h2' | 'h3';
   eager?: boolean;
+  /** Feature variant only: put the text on the left and the picture on the right. */
+  reverse?: boolean;
 }
-const { project: p, variant = 'compact', figLabel, headingLevel = 'h3', eager = false } = Astro.props;
+const { project: p, variant = 'compact', figLabel, headingLevel = 'h3', eager = false, reverse = false } = Astro.props;
 const H = headingLevel;
 const href = p.externalPage ?? `/work/${p.slug}`;
 const state = p.status === 'Live' ? 'live' : p.status === 'In progress' ? 'progress' : 'done';
@@ -24,7 +26,7 @@ const artCaption: Record<string, string> = {
   triple: 'Sixteen pages, sketched. Portal screens are not shown.',
 };
 ---
-<article class:list={['preview', `preview--${variant}`]}>
+<article class:list={['preview', `preview--${variant}`, reverse && variant === 'feature' && 'preview--reverse']}>
   <figure class="media">
     <a href={href} tabindex="-1" aria-hidden="true" class="media-link">
       {
@@ -77,6 +79,14 @@ const artCaption: Record<string, string> = {
   .preview--feature .text {
     grid-column: 9 / -1;
     padding-top: 8px;
+  }
+  .preview--reverse .media {
+    grid-column: 5 / -1;
+    grid-row: 1;
+  }
+  .preview--reverse .text {
+    grid-column: 1 / span 4;
+    grid-row: 1;
   }
   .media {
     margin: 0;
@@ -174,6 +184,7 @@ const artCaption: Record<string, string> = {
     .preview--feature .media,
     .preview--feature .text {
       grid-column: 1 / -1;
+      grid-row: auto;
     }
   }
 </style>
