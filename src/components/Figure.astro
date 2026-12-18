@@ -9,9 +9,12 @@ interface Props {
   /** Crop to this aspect ratio, e.g. "16 / 10". */
   aspect?: string;
 }
-const { shot, label, sizes = '(min-width: 1280px) 820px, (min-width: 768px) 66vw, 100vw', eager = false, aspect } = Astro.props;
+const { shot, label, sizes: sizesProp = '(min-width: 1280px) 820px, (min-width: 768px) 66vw, 100vw', eager = false, aspect } = Astro.props;
+/** Tall photos are shown narrower so they aren't blown up past their real size. */
+const portrait = !aspect && shot.src.height > shot.src.width;
+const sizes = portrait ? '(min-width: 700px) 620px, 100vw' : sizesProp;
 ---
-<figure class="figure" data-reveal>
+<figure class:list={['figure', portrait && 'figure--portrait']} data-reveal>
   <div class="mat" style={aspect ? `--aspect:${aspect}` : undefined}>
     <Picture
       src={shot.src}
@@ -62,5 +65,9 @@ const { shot, label, sizes = '(min-width: 1280px) 820px, (min-width: 768px) 66vw
   }
   figcaption > span:last-child {
     font-size: 0.875rem;
+  }
+  .figure--portrait {
+    max-width: 620px;
+    margin-inline: auto;
   }
 </style>

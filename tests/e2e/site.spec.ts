@@ -212,13 +212,14 @@ test.describe('interactions', () => {
     const parts = ['barrel', 'aperture', 'glass'].map((n) => page.locator(`[data-part="${n}"]`).first());
     const start = await Promise.all(parts.map((p) => p.getAttribute('transform')));
     await page.getByRole('button', { name: 'Assemble lens' }).click();
-    await page.waitForTimeout(350);
-    const mid = await parts[0]!.getAttribute('transform');
+    // The glass moves first (the barrel waits ~240 ms), so sample it part-way through.
+    await page.waitForTimeout(400);
+    const mid = await parts[2]!.getAttribute('transform');
     await page.waitForTimeout(1200);
     const end = await Promise.all(parts.map((p) => p.getAttribute('transform')));
     expect(end).toEqual(['translate(-193 0)', 'translate(-25 0)', 'translate(-9 0)']);
-    expect(mid).not.toBe(start[0]);
-    expect(mid).not.toBe(end[0]); // seen part-way, so it moved rather than jumped
+    expect(mid).not.toBe(start[2]);
+    expect(mid).not.toBe(end[2]); // seen part-way, so it moved rather than jumped
     await page.getByRole('button', { name: 'Explode view' }).click();
     await page.waitForTimeout(1500);
     expect(await Promise.all(parts.map((p) => p.getAttribute('transform')))).toEqual(start);

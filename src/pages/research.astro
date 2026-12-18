@@ -1,19 +1,36 @@
 ---
 import PageShell from '../layouts/PageShell.astro';
 import StudyDesign from '../components/StudyDesign.astro';
+import Figure from '../components/Figure.astro';
+import efficiencyChart from '../assets/research/label-efficiency.png';
+import rareChart from '../assets/research/rare-tail.png';
+
+const charts = {
+  efficiency: {
+    src: efficiencyChart,
+    alt: 'Line chart of validation quadratic weighted kappa against the share of labeled training data, from 1% to 100%. RETFound starts highest at about 0.63 with 1% of labels; ImageNet transfer starts at about 0.57 and catches up by 20%; the self-supervised model and the model trained from scratch start far lower, near 0.22 and 0.06.',
+    caption: 'Diabetic retinopathy grading on APTOS as labels shrink. RETFound leads most at the smallest budgets. From the draft paper.',
+  },
+  rare: {
+    src: rareChart,
+    alt: 'Line chart of rare-disease AUROC against labeled examples per class, from 1 to 10, with 95% confidence intervals. ImageNet ViT-L, the fusion and the ensemble sit together above RETFound at 2, 5 and 10 examples; at 2 examples RETFound is near 0.80 and the others near 0.83.',
+    caption: 'Detection of 22 rare conditions on RFMiD. The same-size generic model matches or beats RETFound. From the draft paper.',
+  },
+};
 ---
 <PageShell
   title="Research: the limits of a retinal foundation model"
-  description="An independent study, in progress, comparing RETFound with a generic vision transformer when only a few retinal photographs have expert labels."
+  description="An independent study benchmarking RETFound against an architecture-matched generic vision transformer on retinal disease with very few labels: where retinal pretraining helps, where it doesn’t, and what a few-shot method can and can’t add."
   og="research"
 >
   <article>
     <header class="container head">
-      <p class="kicker">Independent research · in progress</p>
+      <p class="kicker">Independent research · draft paper, not yet peer reviewed</p>
       <h1 class="display">The limits of a retinal foundation model</h1>
       <p class="lead">
         A photograph of the back of the eye can show signs of disease. Teaching a computer to read those photographs usually needs
-        thousands of images that a specialist has labeled one at a time. I’m studying what happens when only a few images have labels.
+        thousands of images that a specialist has labeled one at a time. I studied what happens when only a few images have labels,
+        and whether a model pretrained on retinas is really the answer.
       </p>
     </header>
 
@@ -24,67 +41,146 @@ import StudyDesign from '../components/StudyDesign.astro';
         <h2 class="h3">The question</h2>
         <p>
           Expert labels are slow and expensive. For rare diseases there may only be a handful of labeled examples anywhere.
-          Foundation models are meant to help with this: a model that has already learned from a very large number of unlabeled
-          retinal images should need far fewer labels to learn a new task.
+          Foundation models are meant to help: a model that has already learned from a very large number of retinal images should need
+          far fewer labels to learn a new task.
         </p>
         <p>
-          RETFound is one of those models, trained specifically on retinal images. I want to know where that specialization really
-          pays off, and where a general-purpose vision model, pretrained on everyday photographs, does just as well.
+          RETFound is one of those models, pretrained on about 1.6 million retinal images. Most comparisons pit it against a model
+          trained from scratch. I compared it against a much stronger rival: a vision transformer of the same size and architecture,
+          pretrained on everyday photographs instead of retinas. If RETFound wins, the retinal pretraining is doing the work.
         </p>
 
-        <h2 class="h3">What I’m comparing</h2>
-        <p>
-          Both models get the same training data, the same labeled subsets and the same fine-tuning. Then I look at three things.
-        </p>
-        <ul class="qs">
-          <li><strong>Label efficiency.</strong> As the labeled set shrinks, which model holds up better?</li>
-          <li><strong>Rare-disease transfer.</strong> Does pretraining on retinas help most on conditions with very few examples?</li>
-          <li><strong>Calibration.</strong> When a model says it is 90% sure, is it right about 90% of the time? A confident wrong answer is worse than an honest uncertain one.</li>
+        <h2 class="h3">What I found</h2>
+        <ul class="findings">
+          <li>
+            <p class="f-tag" data-favors="foundation">Helps</p>
+            <div>
+              <p class="f-title">Common disease, very few labels</p>
+              <p>
+                On diabetic retinopathy grading, RETFound matched or beat ordinary transfer learning at every label budget, with its biggest
+                lead when only 1–5% of the labels were used. By full data the gap had nearly closed.
+              </p>
+            </div>
+          </li>
+          <li>
+            <p class="f-tag" data-favors="generic">Doesn’t help</p>
+            <div>
+              <p class="f-title">Rare conditions</p>
+              <p>
+                On 22 rare conditions, the advantage disappeared. The same-size generic model matched or beat RETFound. At two examples per
+                condition it was ahead by about 0.037 AUROC, with a confidence interval that excludes zero.
+              </p>
+            </div>
+          </li>
+          <li>
+            <p class="f-tag" data-favors="foundation">Helps</p>
+            <div>
+              <p class="f-title">Trustworthy confidence at the lowest budget</p>
+              <p>
+                With 1% of the labels, RETFound’s confidence was the closest to its real accuracy (calibration error about 0.12, against
+                about 0.18 for the others). Its error was simple overconfidence, which one rescaling step largely fixes. The transfer
+                model’s error had a different shape that rescaling can’t fix.
+              </p>
+            </div>
+          </li>
+          <li>
+            <p class="f-tag" data-favors="both">Best of both</p>
+            <div>
+              <p class="f-title">Combining the two models</p>
+              <p>
+                Averaging RETFound’s and the generic model’s predictions was never worse than the better model alone, and significantly
+                better at low budgets, by about 0.02–0.03 in kappa.
+              </p>
+            </div>
+          </li>
         </ul>
+      </div>
 
-        <h2 class="h3">Where it stands</h2>
+      <div class="charts">
+        <Figure shot={charts.efficiency} label="Fig. 08" aspect="640 / 440" sizes="(min-width: 900px) 560px, 100vw" />
+        <Figure shot={charts.rare} label="Fig. 09" aspect="975 / 675" sizes="(min-width: 900px) 560px, 100vw" />
+      </div>
+
+      <div class="prose">
+        <h2 class="h3">Then I tried to beat the simple methods</h2>
         <p>
-          This is independent research and it is still in progress. There are no published results, it has not been peer reviewed, and
-          nothing here is a medical tool or medical advice. When I have results I trust, I’ll write them up here, including the ones that
-          don’t favor the foundation model.
+          Since combining the two models helped, I designed a few-shot classifier that uses both of them at once and adds three more ideas:
+          weighting the most reliable examples, adding synthetic examples, and refining its guesses with the unlabeled test images
+          (transductive refinement). I tested it on 200 identical five-way problems per setting, with paired statistical tests.
         </p>
         <p>
-          So far I’ve built the evaluation pipelines in PyTorch, with safeguards against data leakage, so nothing a model is tested on can
-          slip into what it learned from. I’ve also tried combining models and recalibrating their confidence. Next, I’ve started evaluating a diabetic
-          retinopathy referral tool on paired retinal photographs from the public DeepDRiD dataset, for a science fair entry planned
-          for 2027.
+          It did not reliably beat a plain prototypical network. The simplest possible combination, joining the two models’ features
+          side by side, was best or tied-best almost everywhere. Taking the method apart showed why: combining the two models was the
+          only piece that helped. The other three were neutral or made things worse.
+        </p>
+
+        <h2 class="h3">A hypothesis that didn’t hold</h2>
+        <p>
+          Transductive refinement usually helps in published work, so I tested whether it only helps once the classes are separated
+          enough. Across 1,800 problems per dataset, from easy to hard, its effect stayed within about 0.007 of zero. There was no
+          threshold where it switched on.
+        </p>
+
+        <h2 class="h3">What it adds up to</h2>
+        <p>
+          When labels are scarce, the representation matters far more than the cleverness of the classifier, and no amount of
+          classifier engineering creates information the labels don’t contain. In practice: pair a retinal model with a strong generic one
+          before choosing, and prefer the retinal model when well-calibrated confidence at tiny label budgets matters. A much larger
+          independent study (Hou et al., 2025) reached a similar conclusion on eye-disease detection.
+        </p>
+        <p>
+          I report the negative results with the same statistics as the positive ones, because they show where effort is and isn’t
+          rewarded.
+        </p>
+
+        <h2 class="h3">Limits and next steps</h2>
+        <p>
+          RETFound was used as a frozen feature extractor, as it is meant to be deployed, so a fully fine-tuned version might do better.
+          The generic model was pretrained on far more images than RETFound, which mixes the effect of pretraining domain with
+          pretraining scale. The few-shot tests used five-way problems on two datasets.
+        </p>
+        <p>
+          Next I plan to test whether the results hold on a dataset from a different clinic (IDRiD), add a control pretrained at
+          RETFound’s scale, and group the rare conditions by whether their signs are focal or diffuse. I’ve also started evaluating a
+          diabetic retinopathy referral tool on paired retinal photographs from the public DeepDRiD dataset, for a science fair entry
+          planned for 2027.
+        </p>
+        <p class="note">
+          This is independent work, written up as a draft paper. It has not been peer reviewed, and nothing here is a medical tool or
+          medical advice.
         </p>
 
         <details class="tech">
           <summary>Technical details</summary>
           <div class="tech-body">
             <p>
-              <strong>Models.</strong> RETFound (Zhou et al., <em>Nature</em>, 2023), a vision transformer pretrained on retinal images
-              with masked autoencoding, against a general-purpose vision transformer pretrained on natural images. Both are fine-tuned
-              with the same protocol.
+              <strong>Models.</strong> RETFound (Zhou et al., <em>Nature</em>, 2023), a ViT-L pretrained by masked autoencoding on about
+              1.6 million retinal images and used as a frozen feature extractor with a linear probe. An architecture-matched
+              ImageNet-21k ViT-L control. An ImageNet-pretrained ResNet-18, a ResNet-18 trained from scratch, and a SimCLR model I trained
+              on about 23,000 unlabeled EyePACS images.
             </p>
             <p>
-              <strong>Label budgets.</strong> Labeled subsets of decreasing size, drawn with fixed random seeds and repeated, so a
-              difference between models isn’t just a lucky split.
+              <strong>Data.</strong> APTOS 2019 (3,662 images, five diabetic retinopathy grades) for label efficiency, with labeled
+              fractions from 1% to 100%. RFMiD (3,200 images) for 22 rare conditions at one to ten examples per class.
             </p>
             <p>
-              <strong>Measures.</strong> Discrimination with area under the ROC curve (AUROC), agreement with quadratic weighted
-              kappa, and calibration with expected calibration error (ECE) and reliability diagrams, across label budgets and on
-              low-prevalence classes.
+              <strong>Measures.</strong> Quadratic weighted kappa for grading, AUROC for rare-disease detection, macro one-vs-rest AUROC and
+              accuracy for few-shot episodes, and expected calibration error with temperature scaling as a diagnostic.
             </p>
             <p>
-              <strong>Pipeline.</strong> PyTorch, with safeguards against data leakage between training and test sets. Model fusion and temperature
-              scaling tested as ways to improve calibration.
+              <strong>Statistics.</strong> Multiple seeds. 95% bootstrap confidence intervals (2,000 resamples) and paired bootstrap tests
+              on matched evaluation sets and identical episodes. An effect counts only if its interval excludes zero.
             </p>
             <p>
-              <strong>Next.</strong> A diabetic retinopathy referral tool evaluated on paired photographs from DeepDRiD.
+              <strong>Few-shot method.</strong> Prototypes in both embedding spaces, weighted by support-set separability, with reliability
+              weighting, Gaussian support augmentation and soft k-means rectification. Transductive results are reported separately and never
+              mixed into the inductive ones. Embeddings are cached, so the few-shot and threshold analyses run on a CPU.
             </p>
-            <p class="muted">Design only. No values are reported on this page.</p>
           </div>
         </details>
 
         <p class="contact-line">
-          Working on something related, or have a question about the study?{' '}
+          Working on something related, or want to read the draft?{' '}
           <a href="/contact?type=general">Get in touch</a>.
         </p>
       </div>
@@ -110,10 +206,73 @@ import StudyDesign from '../components/StudyDesign.astro';
   .prose {
     margin-inline: auto;
   }
-  .qs {
-    padding-left: 1.1em;
+  .findings {
+    list-style: none;
+    padding: 0;
+    border-top: 1px solid var(--ink);
+  }
+  .findings li {
     display: grid;
-    gap: 10px;
+    grid-template-columns: 7.5rem minmax(0, 1fr);
+    gap: 20px;
+    padding: 22px 0;
+    border-bottom: 1px solid var(--hairline);
+  }
+  .findings li p {
+    margin: 0;
+  }
+  .findings li div {
+    display: grid;
+    gap: 6px;
+  }
+  .f-title {
+    font-family: var(--serif);
+    font-size: 1.25rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    line-height: 1.25;
+  }
+  .f-tag {
+    align-self: start;
+    justify-self: start;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid currentColor;
+    margin-top: 3px !important;
+  }
+  .f-tag[data-favors='foundation'] {
+    color: var(--clay-deep);
+  }
+  .f-tag[data-favors='generic'] {
+    color: var(--ink-muted);
+  }
+  .f-tag[data-favors='both'] {
+    color: #4f5d49;
+  }
+  .charts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(24px, 3vw, 40px);
+    margin-block: clamp(40px, 5vw, 64px);
+  }
+  .charts :global(.mat) {
+    background: #fff;
+  }
+  .note {
+    font-size: var(--step-small);
+    color: var(--ink-muted);
+  }
+  @media (max-width: 760px) {
+    .charts {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .findings li {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 10px;
+    }
   }
   .tech {
     margin-top: 2.4em !important;

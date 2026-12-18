@@ -40,6 +40,7 @@ const artCaption: Record<string, string> = {
             sizes={variant === 'feature' ? '(min-width: 1280px) 840px, (min-width: 768px) 64vw, 100vw' : '(min-width: 1280px) 600px, (min-width: 768px) 48vw, 100vw'}
             loading={eager ? 'eager' : 'lazy'}
             decoding="async"
+            style={p.image.focus ? `object-position:${p.image.focus}` : undefined}
           />
         ) : (
           <div class="art-mount"><ProjectArt kind={p.art ?? 'triple'} /></div>

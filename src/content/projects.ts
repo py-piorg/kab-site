@@ -7,6 +7,7 @@ import recoveryHome from '../assets/work/recovery-desktop.png';
 import fearfullyHome from '../assets/work/fearfully-desktop.png';
 import taagHome from '../assets/work/taag-home.png';
 import taagSafety from '../assets/work/taag-safety.png';
+import frcWiring from '../assets/work/frc-wiring.jpg';
 
 /**
  * Projects and case studies. First person, verified facts only.
@@ -21,6 +22,8 @@ export interface Shot {
   src: ImageMetadata;
   alt: string;
   caption: string;
+  /** Where to centre a cropped preview (CSS object-position), e.g. "50% 70%". */
+  focus?: string;
 }
 
 export interface StorySection {
@@ -157,9 +160,9 @@ export const projects: Project[] = [
     role: 'Independent researcher',
     status: 'In progress',
     category: 'Research',
-    summary: 'An independent study of how well a retinal foundation model works when only a few images have expert labels.',
+    summary: 'An independent study of when a retinal foundation model actually helps, written up as a draft paper.',
     story:
-      'What happens when only a handful of retinal photographs have expert labels? I am testing RETFound, a foundation model pretrained on retinal images, against a generic vision transformer to find out where the specialized model actually helps, and how far its confidence can be trusted.',
+      'I benchmarked RETFound, a foundation model pretrained on 1.6 million retinal images, against a same-size model pretrained on everyday photographs. Retinal pretraining helped on common disease with very few labels and gave the most trustworthy confidence, but on 22 rare conditions the generic model matched or beat it. Combining the two worked best.',
     art: 'study',
     externalPage: '/research',
     sections: [],
@@ -221,6 +224,12 @@ export const projects: Project[] = [
     summary: 'Leading programming and electrical work on a FIRST Robotics Competition team.',
     story:
       'On a competition robot, a loose connector and a bad line of code fail the same way: the robot stops. I lead the team’s programming and electrical work, in Java with WPILib.',
+    image: {
+      src: frcWiring,
+      alt: 'Robot wiring in progress on a black electronics panel: an orange REV power distribution hub with rows of fuses and a digital readout, bundles of red and black power cable looping up to the drive motors, twisted yellow and green signal wires, and a CTR Electronics Pigeon 2 sensor in the corner.',
+      caption: 'Wiring in progress: the power distribution hub, power runs to the motors and the signal wiring. Photographed in the team’s workshop.',
+      focus: '50% 68%',
+    },
     art: 'frc',
     sections: [
       {

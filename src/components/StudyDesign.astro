@@ -1,12 +1,12 @@
 ---
-/** Conceptual diagram of the study. No results, no numbers: only the design. */
+/** Conceptual diagram of the study design. Results are reported on the research page itself. */
 ---
 <figure class="study" aria-labelledby="study-cap">
   <ol class="flow">
     <li class="node">
       <span class="fig-label">A</span>
       <p class="n-title">Retinal photographs</p>
-      <p class="n-text">Public datasets in which eye specialists have labeled each image.</p>
+      <p class="n-text">Public datasets: APTOS 2019 for diabetic retinopathy grades and RFMiD for 22 rare conditions.</p>
       <svg class="eyes" viewBox="0 0 120 34" aria-hidden="true">
         {[0, 1, 2, 3, 4].map((i) => (
           <g transform={`translate(${12 + i * 24} 17)`}>
@@ -19,18 +19,19 @@
     <li class="node">
       <span class="fig-label">B</span>
       <p class="n-title">A shrinking label budget</p>
-      <p class="n-text">Train on smaller and smaller labeled subsets, from plenty down to very few.</p>
+      <p class="n-text">From all the labels down to 1%, and down to one to ten examples per rare condition.</p>
       <svg class="bars" viewBox="0 0 120 40" aria-hidden="true">
         <rect x="0" y="2" width="112" height="7" class="o" /><rect x="0" y="16" width="56" height="7" class="o" /><rect x="0" y="30" width="14" height="7" class="c" />
       </svg>
     </li>
     <li class="node split">
       <span class="fig-label">C</span>
-      <p class="n-title">Two starting points, same training</p>
+      <p class="n-title">Same-size models, different pretraining</p>
       <div class="pair">
-        <p><strong>RETFound</strong><br />pretrained on retinal images</p>
-        <p><strong>Generic vision transformer</strong><br />pretrained on everyday photographs</p>
+        <p><strong>RETFound</strong><br />pretrained on 1.6 million retinal images</p>
+        <p><strong>ImageNet ViT-L</strong><br />the same architecture, pretrained on everyday photographs</p>
       </div>
+      <p class="n-text">Plus three smaller baselines, including one I pretrained myself.</p>
     </li>
     <li class="node">
       <span class="fig-label">D</span>
@@ -39,10 +40,11 @@
         <li>Label efficiency</li>
         <li>Transfer to rare diseases</li>
         <li>Calibration</li>
+        <li>Combining the two</li>
       </ul>
     </li>
   </ol>
-  <figcaption id="study-cap"><span class="fig-label">Fig. 07&ensp; Study design</span> A conceptual sketch of the comparison. It shows the plan, not results.</figcaption>
+  <figcaption id="study-cap"><span class="fig-label">Fig. 07&ensp; Study design</span> A sketch of how the comparison is set up. Results are below.</figcaption>
 </figure>
 
 <style>
